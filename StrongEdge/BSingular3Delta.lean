@@ -28,7 +28,7 @@ import Mathlib.Data.Fintype.Sum
 /-!
 # `B`-Singular `(3, Δ)` Strong Edge Coloring (`BLV` `4q` & `HYZ` `3q` for `q ≤ 5`)
 
-Proves the Bensmail-Lagoutte-Valicov cycle-free `4 * q` strong edge coloring theorem (`q ≥ 1`)
+Proves the Bensmail-Lagoutte-Valicov `(A₁, A₂)`-optimized `4 * q` strong edge coloring (`q ≥ 1`)
 and the Huang-Yu-Zhou (`arXiv:1806.07017v1`) `B`-singular `3 * q` strong edge coloring theorem
 for `1 ≤ q ≤ 5` on bipartite graphs with left-side maximum degree at most `3`.
 -/
@@ -1421,7 +1421,7 @@ lemma extend_nonlonely_and_periodic_to_bucket {α β : Type*} [Fintype α] [Deci
     · exact mem_union_left _ (mem_filter.mpr ⟨mem_univ _, hei, ha⟩)
   exact ⟨cfinal, fun x hx y hy hxy => hcfinal x (hcov hx) y (hcov hy) hxy⟩
 
-/-! ### Section 5: Bucket Gluing and BLV Cycle-Free `4 * q` Theorem -/
+/-! ### Section 5: Bucket Gluing and BLV `(A₁, A₂)`-Optimized `4 * q` Theorem -/
 
 lemma exists_max_score2_isBSingular {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
     (R : α → β → Prop) [DecidableRel R] {q : ℕ} (hB : ∀ b : β, #(aNhds R b) ≤ q) :
@@ -5453,7 +5453,7 @@ lemma three_color_three_uniform_of_deg_le_four.{u}
 
 end BSingular3DeltaInternal
 
-/-- Bensmail-Lagoutte-Valicov cycle-free `4 * q` strong edge coloring theorem (`q ≥ 1`). -/
+/-- Bensmail-Lagoutte-Valicov `(A₁, A₂)`-optimized `4 * q` strong edge coloring (`q ≥ 1`). -/
 theorem strong_colorable_four_mul_of_maxDegree_le_three
     (q : ℕ) (hq : 1 ≤ q) {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (A B : Finset V)

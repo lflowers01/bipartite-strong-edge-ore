@@ -13,8 +13,9 @@ Independently verifies:
 4. Theorem T2 (theta = 8, Delta_A <= 3, Delta_B = 6 boundary-free reduction to Delta_A = 2,
    including explicit Subdiv(K_7) witness and random connected delta >= 2 sweep).
 5. Constructive B-singular (3, q) 3q-coloring (q <= 5, Huang-Yu-Zhou 2017 via Hall pair-graph
-   + reverse-BFS) and Bensmail-Lagoutte-Valicov cycle-free 4q-coloring (closing theta >= 12).
-6. Exact invariants of the 36-vertex (18+18), 60-edge girth-6 obstruction G_oct
+   + reverse-BFS) and Bensmail-Lagoutte-Valicov (A_1, A_2)-optimized 4q-coloring (omitting
+   odd-cycle minimization; closing theta >= 12).
+6. Finite invariants of the 36-vertex (18+18), 60-edge girth-6 mixed (4, 3) + (3, 4) core G_oct
    (delta = 3, Delta_A = Delta_B = 4, theta = 7, cf(e) = 16 > 12 for every edge) and the
    16-vertex, 32-edge blowup C_8[2] (theta = 8, K = 16, 19-regular L(G)^2, S_{1,2,2}-free).
 """
@@ -274,9 +275,9 @@ def check_nakprasit_2delta() -> Dict[str, int]:
 
     assert violations == 0
     return {
-        "exhaustive_labeled_le_7": exhaustive_labeled,
-        "exhaustive_row_sorted_eq_8": exhaustive_canonical_8,
-        "random_instances": random_checked,
+        "exhaustive_nonempty_fixed_sides_DeltaA_le_2_le_7": exhaustive_labeled,
+        "exhaustive_nonempty_row_sorted_DeltaA_le_2_eq_8": exhaustive_canonical_8,
+        "seeded_random_2q_instances": random_checked,
         "total_instances": exhaustive_labeled + exhaustive_canonical_8 + random_checked,
         "total_1swaps_performed": total_swaps,
         "conflict_violations": violations,
@@ -702,8 +703,8 @@ def check_star_leaves_t1_and_theta6() -> Dict[str, object]:
 # 4. Theorem T2 (theta = 8, Delta_A <= 3, Delta_B = 6 -> Delta_A = 2)
 # ---------------------------------------------------------------------------
 def check_connectedness_t2_theta8() -> Dict[str, object]:
-    # Explicit boundary-free witness: Subdiv(K_7) has |A|=21 (deg 2), |B|=7 (deg 6), |E|=42,
-    # theta = 8, K = 16, and every edge has cf(e) = 16.
+    # 1. Explicit boundary-free connected witnesses at theta = 8, Delta_B = 6, cf(e) = 16:
+    #    Subdiv(K_7) (21+7 vertices, 42 edges) and Subdiv(K_{2,2,2,2}) (24+8 vertices, 48 edges).
     k7_pairs = list(itertools.combinations(range(7), 2))
     k7_edges = [(i, u) for i, pair in enumerate(k7_pairs) for u in pair]
     deg_a7, deg_b7, theta7, l2_7 = build_conflict_masks(21, 7, k7_edges)
@@ -713,11 +714,36 @@ def check_connectedness_t2_theta8() -> Dict[str, object]:
     k7_cols, _ = nakprasit_1swap_color(21, 7, k7_edges, 6)
     assert verify_strong_coloring(21, 7, k7_edges, 12, k7_cols) == 0
 
+    oct4_pairs = [(u, v) for u in range(8) for v in range(u + 1, 8) if (u // 2) != (v // 2)]
+    assert len(oct4_pairs) == 24
+    oct4_edges = [(i, u) for i, pair in enumerate(oct4_pairs) for u in pair]
+    deg_a8, deg_b8, theta8_oct, l2_8 = build_conflict_masks(24, 8, oct4_edges)
+    assert is_connected_bipartite(24, 8, oct4_edges)
+    assert theta8_oct == 8 and max(deg_a8) == 2 and min(deg_b8) == 6 and max(deg_b8) == 6
+    assert all(mask.bit_count() == 16 for mask in l2_8)
+    oct4_cols, _ = nakprasit_1swap_color(24, 8, oct4_edges, 6)
+    assert verify_strong_coloring(24, 8, oct4_edges, 12, oct4_cols) == 0
+
+    # 2. Disconnected clopen-split witness Subdiv(K_7) + K_{5,3} (Delta_A = 3, Delta_B = 6, theta = 8).
+    k53_edges = [(u, v) for u in range(5) for v in range(3)]
+    clopen_edges = k7_edges + [(21 + u, 7 + v) for u, v in k53_edges]
+    deg_ac, deg_bc, theta_clopen, _ = build_conflict_masks(26, 10, clopen_edges)
+    assert theta_clopen == 8 and max(deg_ac) == 3 and max(deg_bc) == 6
+    k53_cols = bsingular_3delta_color(5, 3, k53_edges, 5, "3q")
+    assert verify_strong_coloring(5, 3, k53_edges, 15, k53_cols) == 0
+    clopen_cols = list(k7_cols) + list(k53_cols)
+    assert verify_strong_coloring(26, 10, clopen_edges, 16, clopen_cols) == 0
+
+    # 3. Seeded small connected sweep (a <= 12, b <= 8, delta >= 2, Delta_A <= 3, Delta_B <= 6, theta = 8):
+    #    Note simple 6-regular subdivisions have |A| >= 21, so min_cf >= 16 does not occur at a <= 12;
+    #    instead, check ConnectednessT2's dichotomy (B_6 two-step closed => Delta_A = 2 vs. deg-2 bridge to <= 5).
     rng = random.Random(SEED + 4)
     checked = 0
     with_q6 = 0
-    boundary_free_q6 = 0
-    unreduced_max_a_gt_2 = 0
+    b6_two_step_closed = 0
+    b6_with_deg2_bridge_to_le5 = 0
+    small_sweep_min_cf_ge_16 = 0
+    unreduced_closed_max_a_gt_2 = 0
     violations = 0
 
     for _ in range(3000):
@@ -750,14 +776,24 @@ def check_connectedness_t2_theta8() -> Dict[str, object]:
             with_q6 += 1
             min_cf = min(mask.bit_count() for mask in l2)
             if min_cf >= 16:
-                boundary_free_q6 += 1
+                small_sweep_min_cf_ge_16 += 1
+            b6_set = {j for j in range(b) if deg_b[j] == 6}
+            nb_a = {i for i, j in edges if j in b6_set}
+            assert all(deg_a[i] == 2 for i in nb_a)
+            two_step_b = {j2 for i, j2 in edges if i in nb_a}
+            if two_step_b.issubset(b6_set):
+                b6_two_step_closed += 1
                 if max(deg_a) > 2:
-                    unreduced_max_a_gt_2 += 1
+                    unreduced_closed_max_a_gt_2 += 1
                 else:
                     cols, _ = nakprasit_1swap_color(a, b, edges, 6)
                     violations += verify_strong_coloring(a, b, edges, 12, cols)
+            else:
+                assert any(deg_b[j2] <= 5 for i, j2 in edges if i in nb_a and j2 not in b6_set)
+                b6_with_deg2_bridge_to_le5 += 1
 
-    assert unreduced_max_a_gt_2 == 0 and violations == 0
+    assert unreduced_closed_max_a_gt_2 == 0 and violations == 0
+    assert b6_two_step_closed + b6_with_deg2_bridge_to_le5 == with_q6
     return {
         "subdiv_k7_witness": {
             "vertices_A": 21,
@@ -767,10 +803,27 @@ def check_connectedness_t2_theta8() -> Dict[str, object]:
             "colors_used_bound": 12,
             "violations": 0,
         },
-        "random_connected_delta2_theta8_checked": checked,
-        "instances_with_Delta_B_eq_6": with_q6,
-        "boundary_free_min_cf_ge_16": boundary_free_q6,
-        "unreduced_Delta_A_gt_2": unreduced_max_a_gt_2,
+        "subdiv_k2222_witness": {
+            "vertices_A": 24,
+            "vertices_B": 8,
+            "edges": 48,
+            "min_conflict_deg": 16,
+            "colors_used_bound": 12,
+            "violations": 0,
+        },
+        "clopen_split_subdiv_k7_disjoint_k53": {
+            "vertices_A": 26,
+            "vertices_B": 10,
+            "edges": 57,
+            "colors_used_bound": 16,
+            "violations": 0,
+        },
+        "small_random_connected_delta2_DeltaA_le_3_theta8_checked": checked,
+        "small_random_with_Delta_B_eq_6": with_q6,
+        "small_random_b6_two_step_closed_colored": b6_two_step_closed,
+        "small_random_b6_with_deg2_bridge_to_le5": b6_with_deg2_bridge_to_le5,
+        "small_random_min_cf_ge_16_count": small_sweep_min_cf_ge_16,
+        "unreduced_closed_Delta_A_gt_2": unreduced_closed_max_a_gt_2,
         "coloring_violations": violations,
     }
 
@@ -1397,7 +1450,8 @@ def check_bsingular_3q_and_blv_4q() -> Dict[str, object]:
         hyz_violations += verify_strong_coloring(a, b, edges, 3 * q_actual, cols)
         hyz_instances += 1
 
-    # Constructive BLV cycle-free 4q-coloring for theta >= 12 (q = theta - 3 => 4q <= floor(theta^2 / 4)).
+    # Constructive BLV (A_1, A_2)-optimized 4q-coloring (omitting odd-cycle minimization)
+    # on 200 instances with verified actual oreDegree(G) in [12, 18] and Delta_B(G) = oreDegree(G) - 3.
     blv_arith_checked = 0
     for theta in range(12, 33):
         q_eff = theta - 3
@@ -1407,28 +1461,39 @@ def check_bsingular_3q_and_blv_4q() -> Dict[str, object]:
     blv_instances = 0
     blv_violations = 0
     for _ in range(200):
-        theta = rng.randint(12, 18)
-        q_cap = theta - 3
-        K = (theta * theta) // 4
+        theta_target = rng.randint(12, 18)
+        q_target = theta_target - 3
         b = rng.randint(4, 10)
-        a = rng.randint(q_cap, q_cap + 6)
+        a = rng.randint(q_target + 2, q_target + 8)
         deg_b = [0] * b
         edges = []
-        for u in range(a):
-            deg_u = rng.choice((2, 3, 3))
-            cand = [v for v in range(b) if deg_b[v] < q_cap]
+        # Seed b = 0 of degree q_target and u = 0 of degree 3 so edge (0, 0) attains theta_target >= 12.
+        for u0 in range(q_target):
+            edges.append((u0, 0))
+            deg_b[0] += 1
+        for v0 in (1, 2):
+            edges.append((0, v0))
+            deg_b[v0] += 1
+        for u in range(1, a):
+            cur_deg = 1 if u < q_target else 0
+            want_extra = rng.choice((2, 3, 3)) - cur_deg
+            if want_extra <= 0:
+                continue
+            cand = [v for v in range(1, b) if deg_b[v] < q_target]
             if not cand:
                 continue
-            chosen = rng.sample(cand, min(deg_u, len(cand)))
+            chosen = rng.sample(cand, min(want_extra, len(cand)))
             for v in chosen:
                 edges.append((u, v))
                 deg_b[v] += 1
-        if not edges:
-            continue
-        q_actual = max(deg_b)
-        assert 4 * q_actual <= K
+        deg_a_chk, deg_b_chk, ore_actual, _ = build_conflict_masks(a, b, edges)
+        q_actual = max(deg_b_chk)
+        K_actual = (ore_actual * ore_actual) // 4
+        assert max(deg_a_chk) == 3 and ore_actual == theta_target and ore_actual >= 12
+        assert q_actual == ore_actual - 3 and 4 * q_actual <= K_actual
         cols = bsingular_3delta_color(a, b, edges, q_actual, "4q")
-        blv_violations += verify_strong_coloring(a, b, edges, K, cols)
+        blv_violations += verify_strong_coloring(a, b, edges, 4 * q_actual, cols)
+        blv_violations += verify_strong_coloring(a, b, edges, K_actual, cols)
         blv_instances += 1
 
     assert hyz_violations == 0 and blv_violations == 0
@@ -1437,13 +1502,13 @@ def check_bsingular_3q_and_blv_4q() -> Dict[str, object]:
         "hyz_3q_q_le_5_instances": hyz_instances,
         "hyz_3q_conflict_violations": hyz_violations,
         "blv_4q_theta_12_to_32_arith_verified": blv_arith_checked,
-        "blv_4q_theta_ge_12_instances": blv_instances,
+        "blv_4q_verified_ore_ge_12_instances": blv_instances,
         "blv_4q_conflict_violations": blv_violations,
     }
 
 
 # ---------------------------------------------------------------------------
-# 6. Exact invariants of G_oct (36v, 60e, girth 6) and C_8[2] (16v, 32e)
+# 6. Finite invariants of G_oct (36v, 60e, girth 6) and C_8[2] (16v, 32e)
 # ---------------------------------------------------------------------------
 def compute_girth(n_total: int, undirected_edges: Sequence[Edge]) -> int:
     adj: List[List[int]] = [[] for _ in range(n_total)]
@@ -1501,7 +1566,7 @@ def has_induced_s122_exhaustive(a: int, b: int, edges: Sequence[Edge]) -> bool:
     return False
 
 
-def check_obstructions_goct_and_c8_blowup() -> Dict[str, object]:
+def check_core_and_blowup_witnesses() -> Dict[str, object]:
     # Build K_{2,2,2} (octahedron): parts {0,1}, {2,3}, {4,5}.
     oct_edges = [
         (u, v)
@@ -1591,7 +1656,7 @@ def build_report() -> Dict[str, object]:
         "star_leaves_t1_and_theta6": check_star_leaves_t1_and_theta6(),
         "connectedness_t2_theta8": check_connectedness_t2_theta8(),
         "bsingular_3q_and_blv_4q": check_bsingular_3q_and_blv_4q(),
-        "obstruction_witnesses": check_obstructions_goct_and_c8_blowup(),
+        "core_and_blowup_witnesses": check_core_and_blowup_witnesses(),
     }
 
 

@@ -17,7 +17,7 @@
   pdfkeywords={strong edge coloring, strong chromatic index, bipartite graphs, Ore-degree, structural graph theory, Lean 4, formal verification}
 }
 \pdfsuppressptexinfo=15
-\emergencystretch=3em
+\emergencystretch=4em
 \raggedbottom
 
 \newtheorem{theorem}{Theorem}[section]
@@ -33,7 +33,7 @@
 \author{Lucas Daniel Flowers}
 \address{Purdue University, West Lafayette, Indiana, USA}
 \email{flower58@purdue.edu}
-\thanks{AI assistance: Google Antigravity (\texttt{gemini-4-carbon}, Google DeepMind, via T3 Code) assisted with mathematical proof construction, computational verification, Lean~4 formalization, and manuscript preparation, and Google DeepMind \texttt{gemini-4-neon} performed independent prior-art and pre-submission editorial verification under the direction of the author, who takes full responsibility for the content; see Section~\ref{sec:ai}.}
+\thanks{AI assistance: Google Antigravity (\texttt{gemini-4-carbon}, Google DeepMind) assisted with proof construction, computational checks, Lean~4 formalization, and manuscript drafting, while \texttt{gemini-4-neon} and OpenAI Codex CLI (\texttt{gpt-6.2-sol}) performed read-only prior-art and editorial checks under the author's direction; the author takes full responsibility (Section~\ref{sec:ai}).}
 \subjclass[2020]{Primary 05C15; Secondary 05C70, 05C35, 68V20}
 \keywords{strong edge coloring, strong chromatic index, bipartite graphs, Ore-degree, structural graph theory, Lean 4, formal verification}
 \date{December 13, 2026}
@@ -41,7 +41,7 @@
 \begin{document}
 
 \begin{abstract}
-In a strong edge coloring of a graph $G$, distinct edges that share an endpoint or are joined by a third edge receive distinct colors, so each color class is an induced matching. Writing $\theta(G) = \max_{uv \in E(G)}(d_G(u) + d_G(v))$ for the Ore-degree, Adnan and Wang (\texttt{arXiv:2612.15484}, 2026) conjectured that every finite simple bipartite graph $G$ satisfies $\chi'_s(G) \le \lfloor \theta(G)^2 / 4 \rfloor$. Tseng (\texttt{doi:10.5281/zenodo.25090395}, 2026) proved this bound when one part has maximum degree at most $2$ or has maximum degree $3$ with $\theta(G) \ge 9$, leaving $\min(\Delta_A, \Delta_B) = 3$ with $\theta(G) \in \{7, 8\}$ open as Question~1(1). We resolve both open values $\theta(G) \in \{7, 8\}$ and formalize four theorems in Lean~4 (\texttt{v4.36.0}, Mathlib \texttt{v4.36.0}) without external graph-coloring assumptions: (1) Conjecture~1.1 for all bipartite graphs with $\min(\Delta_A, \Delta_B) \le 2$ via a $1$-swap $B$-singular decomposition; (2) Conjecture~1.1 for $\min(\Delta_A, \Delta_B) \le 3$ across all $\theta(G) \notin \{5, 9, 10, 11\}$ (including $\theta(G) \in \{6, 7, 8\}$ and $\theta(G) \ge 12$); (3) an unconditional core reduction for general bipartite graphs with $\theta(G) \le 7$ to induced subgraphs satisfying $2 \le \delta(H) \le \Delta(H) \le 4$, complemented by a $36$-vertex girth-$6$ obstruction; and (4) attainment of $\lfloor \theta^2 / 4 \rfloor$ on $K_{\lfloor \theta/2 \rfloor, \lceil \theta/2 \rceil}$ for all $\theta \ge 2$.
+In a strong edge coloring of a graph $G$, distinct edges that share an endpoint or are joined by a third edge receive distinct colors, so each color class is an induced matching. Writing $\theta(G) = \max_{uv \in E(G)}(d_G(u) + d_G(v))$ for the Ore-degree ($0$ if $E(G) = \emptyset$), Adnan and Wang (\texttt{arXiv:2612.15484v1}, 2026) conjectured that every finite simple bipartite graph $G$ satisfies $\chi'_s(G) \le \lfloor \theta(G)^2 / 4 \rfloor$. Tseng (\texttt{doi:10.5281/zenodo.25090395}, 2026) proved this bound when one part has maximum degree at most $2$, addressed maximum degree $3$ with $\theta(G) \ge 9$ (sound for $\theta(G) \ge 10$ via leaf deletion, with a single-edge deletion step at $\theta(G) = 9$ that we repair via two-edge deletion and one-edge recoloring), and posed $\min(\Delta_A, \Delta_B) = 3$ with $\theta(G) \in \{7, 8\}$ as Question~1(1). We settle both open values $\theta(G) \in \{7, 8\}$ and formalize four theorems in Lean~4 (\texttt{v4.36.0}, Mathlib \texttt{v4.36.0}) without external graph-coloring assumptions: (1) Conjecture~1.1 for all bipartite graphs with $\min(\Delta_A, \Delta_B) \le 2$ via a $1$-swap $B$-singular decomposition; (2) Conjecture~1.1 for $\min(\Delta_A, \Delta_B) \le 3$ across all $\theta(G) \notin \{5, 9, 10, 11\}$ (including $\theta(G) \in \{6, 7, 8\}$ and $\theta(G) \ge 12$); (3) a core-reduction implication showing that strong $12$-colorability of all bipartite graphs with $\theta(G) \le 7$ follows from strong $12$-colorability of induced cores with $2 \le d_H(w) \le 4$, illustrated by a $36$-vertex girth-$6$ core witness $G_{\mathrm{oct}}$ ($\Delta_A = \Delta_B = 4$, $\mathrm{cf}(e) = 16 > 12$); and (4) an existential lower bound on $\mathrm{Fin}\;\theta$ witnessing $\chi'_s \ge \lfloor \theta^2 / 4 \rfloor$ via $K_{\lfloor \theta/2 \rfloor, \lceil \theta/2 \rceil}$ for all $\theta \ge 2$.
 \end{abstract}
 
 \maketitle
@@ -60,11 +60,11 @@ with $\theta(G) := 0$ when $E(G) = \emptyset$. Following the general-graph Ore-d
 \[
   \chi'_s(G) \le \left\lfloor \frac{\theta(G)^2}{4} \right\rfloor.
 \]
-Because $\theta(G) \le \Delta_A + \Delta_B \le 2\Delta(G)$, Adnan and Wang's conjecture implies $\chi'_s(G) \le \Delta(G)^2$, while being incomparable with $\Delta_A \Delta_B$: joining two stars $K_{1,r}$ ($r \ge 3$) at a leaf gives $\Delta_A \Delta_B = r^2 > \lfloor (r+2)^2/4 \rfloor$, whereas $K_{1,4}$ has $\Delta_A \Delta_B = 4 < 6 = \lfloor 5^2/4 \rfloor$. Adnan and Wang~\cite{AW26} verified Conjecture~1.1 fractionally, asymptotically within $O(\theta^{7/4}\sqrt{\log\theta})$ (adapting Luo, Yu, and Zhou~\cite{LYZ26}), for $S_{1,1,3}$-free bipartite graphs, and for $\theta(G) \le 6$ using Wu and Lin~\cite{WL08} ($\theta = 5$) and Nakprasit and Nakprasit~\cite{NN15} ($\theta = 6$).
+Because $\theta(G) \le \Delta_A + \Delta_B \le 2\Delta(G)$, Adnan and Wang's conjecture implies $\chi'_s(G) \le \Delta(G)^2$, while being incomparable with $\Delta_A \Delta_B$: joining two stars $K_{1,r}$ ($r \ge 3$) at a leaf gives $\Delta_A \Delta_B = r^2 > \lfloor (r+2)^2/4 \rfloor$, whereas $K_{1,4}$ has $\Delta_A \Delta_B = 4 < 6 = \lfloor 5^2/4 \rfloor$. Adnan and Wang~\cite{AW26} verified Conjecture~1.1 fractionally, asymptotically within $O(\theta^{7/4}\sqrt{\log\theta})$ (adapting Luo, Yu, and Zhou~\cite{LYZ26}), for $S_{1,1,3}$-free bipartite graphs, and for $\theta(G) \le 6$ via their Lemma~3.1 ($\theta \le 4$), Wu and Lin~\cite{WL08} ($\theta = 5$), and Keaitsuda Nakprasit and Kittikorn Nakprasit~\cite{NN15} ($\theta = 6$).
 
-Subsequently, I-Wei Tseng~\cite{Tseng26} combined leaf and degree-two conflict reductions with the $2\Delta_B$ and $3\Delta_B$ bounds of~\cite{Nak08,HYZ17} to establish Conjecture~1.1 whenever $\min(\Delta_A, \Delta_B) \le 2$ (for all $\theta$) and whenever $\min(\Delta_A, \Delta_B) = 3$ with $\theta(G) \ge 9$. At $\theta(G) \in \{7, 8\}$ with $\Delta_A = 3$, however, leaf deletion leaves $\Delta_B \le \theta - 2 \in \{5, 6\}$, where $3(\theta - 2) \in \{15, 18\}$ exceeds $\lfloor \theta^2/4 \rfloor \in \{12, 16\}$ and local single-edge degree-two reductions stall on subdivisional configurations. Tseng isolated these blocking configurations in Remark~1 and posed $\min(\Delta_A, \Delta_B) = 3$ with $\theta(G) \in \{7, 8\}$ as Open Question~1(1)~\cite[p.~4]{Tseng26}.
+Subsequently, I-Wei Tseng~\cite{Tseng26} combined leaf and degree-two conflict bounds with the $2\Delta_B$ and $3\Delta_B$ theorems of~\cite{Nak08,HYZ17} to prove Conjecture~1.1 whenever $\min(\Delta_A, \Delta_B) \le 2$ (Theorem~1, all $\theta$) and to address $\min(\Delta_A, \Delta_B) = 3$ for $\theta(G) \ge 9$ (Theorem~2). As noted in Section~\ref{sec:defs} (Remark~\ref{rem:theta9}), Tseng's Theorem~2 proof for $\theta(G) \ge 10$ uses only leaf deletion (which preserves all conflicts among surviving edges) together with $3(\theta - 2) \le \lfloor \theta^2/4 \rfloor$, whereas its $\theta(G) = 9$ step deletes a single edge at a degree-$2$ vertex (which can break conflicts among surviving edges; Remark~\ref{rem:theta9} supplies a two-edge deletion and one-edge recoloring repair). At $\theta(G) \in \{7, 8\}$ with $\Delta_A = 3$, leaf deletion leaves $\Delta_B \le \theta - 2 \in \{5, 6\}$ where $3(\theta - 2) \in \{15, 18\} > \lfloor \theta^2/4 \rfloor \in \{12, 16\}$, and degree-two conflict bounds stall at $\mathrm{cf}(e) \in \{13, 16\}$. Tseng isolated these configurations in Remark~1 and posed $\min(\Delta_A, \Delta_B) = 3$ with $\theta(G) \in \{7, 8\}$ as Open Question~1(1)~\cite[p.~4]{Tseng26}.
 
-In this paper we settle Tseng's Question~1(1) at both $\theta(G) = 7$ and $\theta(G) = 8$, establish an unconditional structural core reduction for general bipartite graphs of Ore-degree at most $7$, and give a self-contained Lean~4 formalization of four theorems in \texttt{Challenge.lean} / \texttt{Solution.lean}.
+In this paper we settle Tseng's Question~1(1) at both $\theta(G) = 7$ and $\theta(G) = 8$, establish a conditional core reduction for general bipartite graphs of Ore-degree at most $7$, and give a self-contained Lean~4 formalization of four theorems in \texttt{Challenge.lean} / \texttt{Solution.lean}.
 
 \begin{theorem}[Side-degree at most $2$ across all Ore-degrees]\label{thm:le2}
 Every finite simple bipartite graph $G$ admitting a bipartition $(A, B)$ with $\Delta_A(G) \le 2$ admits a strong edge coloring with $\lfloor \theta(G)^2 / 4 \rfloor$ colors.
@@ -74,18 +74,18 @@ Every finite simple bipartite graph $G$ admitting a bipartition $(A, B)$ with $\
 Every finite simple bipartite graph $G$ admitting a bipartition $(A, B)$ with $\Delta_A(G) \le 3$ and $\theta(G) \notin \{5, 9, 10, 11\}$ admits a strong edge coloring with $\lfloor \theta(G)^2 / 4 \rfloor$ colors. In particular, Conjecture~1.1 of Adnan and Wang holds when $\min(\Delta_A, \Delta_B) \le 3$ and $\theta(G) \in \{7, 8\}$.
 \end{theorem}
 
-\begin{theorem}[Unconditional core reduction for general bipartite graphs at $\theta(G) \le 7$]\label{thm:core7}
-Suppose that every finite simple bipartite graph $H$ satisfying $\theta(H) \le 7$ and $2 \le d_H(w) \le 4$ for every vertex $w \in V(H)$ is strongly $12$-edge-colorable. Then every finite simple bipartite graph $G$ satisfying $\theta(G) \le 7$ is strongly $12$-edge-colorable.
+\begin{theorem}[Core-reduction implication for general bipartite graphs at $\theta(G) \le 7$]\label{thm:core7}
+Suppose that every finite simple bipartite graph $H$ (on a finite type $W$ in \texttt{Type 0}) satisfying $\theta(H) \le 7$ and $2 \le d_H(w) \le 4$ for every vertex $w \in V(H)$ admits a strong $12$-edge-coloring. Then every finite simple bipartite graph $G$ satisfying $\theta(G) \le 7$ admits a strong $12$-edge-coloring.
 \end{theorem}
 
-\begin{theorem}[Attainment of $\lfloor \theta^2 / 4 \rfloor$ for all $\theta \ge 2$]\label{thm:attain}
-For every integer $\theta \ge 2$, there exists a finite simple bipartite graph $G_\theta$ on $\theta$ vertices admitting a bipartition $(A, B)$ with $\Delta_A(G_\theta) \le \lfloor \theta / 2 \rfloor$ such that $\theta(G_\theta) = \theta$ and $G_\theta$ admits no strong $k$-edge-coloring for any $k < \lfloor \theta^2 / 4 \rfloor$.
+\begin{theorem}[Existential lower bound on $\mathrm{Fin}\;\theta$ for all $\theta \ge 2$]\label{thm:attain}
+For every integer $\theta \ge 2$, there exists a finite simple bipartite graph $G_\theta$ on $\mathrm{Fin}\;\theta$ admitting a bipartition $(A, B)$ with $\Delta_A(G_\theta) \le \lfloor \theta / 2 \rfloor$ such that $\theta(G_\theta) = \theta$ and $G_\theta$ admits no strong $k$-edge-coloring for any $k < \lfloor \theta^2 / 4 \rfloor$.
 \end{theorem}
 
 \smallskip
-\noindent\textbf{Prior work, scope, and self-contained formalization.} Theorem~\ref{thm:le2} is due mathematically to Tseng~\cite[Theorem~1]{Tseng26} building on Nakprasit~\cite{Nak08}; in Lean~4 we bypass Eulerian trail decomposition (currently an unproved placeholder in Mathlib \texttt{v4.36.0}) and K\H{o}nig multigraph edge coloring via a direct $1$-swap $B$-singular argument (Lemma~\ref{lem:nak1swap}). Theorem~\ref{thm:attain} formalizes Equation~(1.1) of Adnan and Wang~\cite{AW26}. In Theorem~\ref{thm:le3}, the hypothesis $\theta(G) \notin \{5, 9, 10, 11\}$ records the exact regime proved from scratch in Lean~4 without unproved literature axioms: $\theta(G) \le 4$ follows from conflict counting, $\theta(G) = 6$ via a $4$-leaf star reduction plus $q = 3$ $B$-singular coloring (replacing~\cite{NN15}), $\theta(G) = 7$ via Theorem~\ref{thm:core7} plus $q = 4$ $B$-singular coloring, $\theta(G) = 8$ via a clopen boundary-free component reduction to $\Delta_A = 2$ at $\Delta_B = 6$ plus $q = 5$ $B$-singular coloring, and all $\theta(G) \ge 12$ via leaf/degree-two reduction plus the cycle-free $4\Delta_B$ scheme of Bensmail, Lagoutte, and Valicov~\cite{BLV16}. Mathematically, combining Theorem~\ref{thm:le3} at $\theta(G) \in \{7, 8\}$ with Wu and Lin~\cite{WL08} ($\theta = 5$) and Tseng~\cite[Theorem~2]{Tseng26} ($\theta \ge 9$, via Huang, Yu, and Zhou~\cite{HYZ17}) establishes Conjecture~1.1 across all $\theta(G) \ge 0$ whenever $\min(\Delta_A, \Delta_B) \le 3$. For general bipartite graphs at $\theta(G) = 7$ without side-degree restrictions, Proposition~\ref{prop:goct} constructs a $36$-vertex, $60$-edge girth-$6$ core $G_{\mathrm{oct}}$ ($\delta = 3$, $\Delta_A = \Delta_B = 4$, $\mathrm{cf}(e) = 16 > 12$ for every edge) explaining why general $\theta(G) = 7$ remains open beyond Theorem~\ref{thm:core7}.
+\noindent\textbf{Prior work, scope, and self-contained formalization.} Theorem~\ref{thm:le2} is due mathematically to Tseng~\cite[Theorem~1]{Tseng26} building on Nakprasit~\cite{Nak08}; in Lean~4 we avoid Eulerian trail existence (recorded as a \texttt{TODO} in \texttt{Mathlib/\allowbreak Combinatorics/\allowbreak SimpleGraph/\allowbreak Trails.lean}, lines~26--30 at commit \texttt{fc4f59e5}) and K\H{o}nig multigraph edge coloring via a direct $1$-swap $B$-singular argument (Lemma~\ref{lem:nak1swap}). Theorem~\ref{thm:attain} formalizes the lower bound of Adnan and Wang~\cite[Eq.~(1.1)]{AW26} on $\mathrm{Fin}\;\theta$ via $G_\theta \cong K_{\lfloor \theta/2 \rfloor, \lceil \theta/2 \rceil}$ (whose matching upper bound $\chi'_s(G_\theta) \le |E(G_\theta)| = \lfloor \theta^2/4 \rfloor$ holds by assigning a distinct color to each edge via \texttt{strong\_\allowbreak colorable\_\allowbreak of\_\allowbreak card\_\allowbreak edgeFinset\_\allowbreak le}). In Theorem~\ref{thm:le3}, $\theta(G) \notin \{5, 9, 10, 11\}$ records the exact regime proved from scratch in Lean~4 without unproved literature assumptions: $\theta(G) \le 4$ via leaf incidence deletion and $(2, 2)$ $1$-swap coloring (cf.~\cite[Lemma~3.1]{AW26}), $\theta(G) = 6$ via a side-bounded $4$-leaf star reduction plus $q = 3$ $B$-singular coloring, $\theta(G) = 7$ via a side-bounded $5$-leaf star reduction plus $q = 4$ $B$-singular coloring, $\theta(G) = 8$ via clopen $B_6$ splitting and two-edge bridge recoloring plus $q = 5$ $B$-singular coloring, and $\theta(G) \ge 12$ via two-edge incidence deletion plus the $(|A_1|, |A_2|)$-optimized $4\Delta_B$ scheme of Bensmail, Lagoutte, and Valicov~\cite{BLV16}. Combining Theorem~\ref{thm:le3} with Wu and Lin~\cite{WL08} ($\theta = 5$), Tseng's leaf-reduction case ($\theta \in \{10, 11\}$ via~\cite{HYZ17}), and Remark~\ref{rem:theta9} ($\theta = 9$ via~\cite{HYZ17}) covers $\min(\Delta_A, \Delta_B) \le 3$ across all $\theta(G) \ge 0$ mathematically. For general $\theta(G) = 7$, Proposition~\ref{prop:goct} constructs a $36$-vertex, $60$-edge girth-$6$ core $G_{\mathrm{oct}}$ ($3 \le d \le 4$, $\Delta_A = \Delta_B = 4$, $\mathrm{cf}(e) = 16 > 12$ on all $60$ edges) showing that nontrivial cores satisfying the premise of Theorem~\ref{thm:core7} survive low-conflict deletion outside $\min(\Delta_A, \Delta_B) \le 3$.
 
-\section{Definitions, conflict bounds, and edge reductions}\label{sec:defs}
+\section{Definitions, conflict bounds, and conflict-preserving reductions}\label{sec:defs}
 
 Throughout, $G = (V, E)$ denotes a finite, loopless, undirected simple graph. For $v \in V$, write $N_G(v) := \{u \in V : uv \in E\}$ for its open neighborhood and $d_G(v) := |N_G(v)|$ for its degree. In \texttt{Challenge.lean} (namespace \texttt{BipartiteStrongEdge}), the four core predicates and invariants are defined with explicit typeclass binders (requiring no \texttt{[DecidableEq V]} assumption on $V$):
 \begin{align*}
@@ -96,38 +96,49 @@ Throughout, $G = (V, E)$ denotes a finite, loopless, undirected simple graph. Fo
 \end{align*}
 together with \texttt{HasSideBoundedBipartition}\;$G$\;$p$, asserting the existence of disjoint finite sets $A, B \subseteq V$ covering $V$ such that every edge joins $A$ to $B$ and $d_G(a) \le p$ for all $a \in A$. By interchanging $A$ and $B$, this predicate is equivalent to $\min(\Delta_A(G), \Delta_B(G)) \le p$, and isolated vertices may be placed in either part without affecting degrees or conflicts.
 
-\begin{remark}[Arithmetic and degenerate cases]\label{rem:edge-cases}
-In $\mathbb{N}$, natural-number floor division \texttt{(oreDegree G) \textasciicircum\ 2 / 4} coincides with $\lfloor \theta(G)^2 / 4 \rfloor = \lfloor \theta(G)/2 \rfloor \cdot \lceil \theta(G)/2 \rceil$ for every $\theta(G) \in \mathbb{N}$. When $E(G) = \emptyset$, the supremum over $\emptyset$ in $\mathbb{N}$ evaluates to $\theta(G) = 0$ and $K = 0$, and the empty function $G.\texttt{edgeFinset} \to \mathrm{Fin}\;0$ vacuously satisfies \texttt{IsStrongEdgeColoring}. No graph has $\theta(G) = 1$, because any edge $uv \in E(G)$ satisfies $d_G(u) \ge 1$ and $d_G(v) \ge 1$, giving $d_G(u) + d_G(v) \ge 2$. At $\theta(G) = 2$ ($K = 1$), $G$ is a nonempty matching and the constant map $0$ is strong; at $\theta(G) = 3$ ($K = 2$), every connected component has at most $2$ edges; and at $\theta(G) = 4$ ($K = 4$), every edge has conflict count at most $3$, so greedy coloring succeeds.
+\begin{remark}[Arithmetic and small-Ore-degree dispatch $\theta(G) \le 4$]\label{rem:edge-cases}
+In $\mathbb{N}$, natural-number floor division \texttt{(oreDegree\allowbreak\ G)\allowbreak\ \textasciicircum\allowbreak\ 2 / 4} coincides with $\lfloor \theta(G)^2 / 4 \rfloor = \lfloor \theta(G)/2 \rfloor \cdot \lceil \theta(G)/2 \rceil$ for every $\theta(G) \in \mathbb{N}$. When $E(G) = \emptyset$, the supremum over $\emptyset$ evaluates to $\theta(G) = 0$ and $K = 0$, and the empty map $G.\texttt{edgeFinset} \to \mathrm{Fin}\;0$ vacuously satisfies \texttt{IsStrong\allowbreak EdgeColoring} (\texttt{strong\_\allowbreak colorable\_\allowbreak of\_\allowbreak edgeFinset\_\allowbreak eq\_\allowbreak empty}). No graph has $\theta(G) = 1$, because any edge $uv \in E(G)$ satisfies $d_G(u) + d_G(v) \ge 1 + 1 = 2$ (\texttt{oreDegree\_\allowbreak ne\_\allowbreak one}). For $2 \le \theta(G) \le 4$, note that $C_6$ has $\theta(C_6) = 4$ ($K = 4$) and $\mathrm{cf}_{C_6}(e) = 4$ on every edge, so naive single-pass greedy coloring does not suffice (Adnan and Wang~\cite[Lemma~3.1]{AW26} color stars, paths, and even cycles mod~$4$ explicitly). In \texttt{StrongEdge/\allowbreak Foundations.lean} (\texttt{strong\_\allowbreak colorable\_\allowbreak of\_\allowbreak side\_\allowbreak three\_\allowbreak and\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak four}), we proceed by strong induction on $|E(H)|$ for fixed $\theta_0 := \theta(G) \in \{2, 3, 4\}$: whenever some $x$ has $d_H(x) = 1$, deleting all incidences at $x$ (\texttt{H.delete\allowbreak IncidenceSet\allowbreak\ x}) preserves surviving conflicts and extends by Lemma~\ref{lem:leaf-deg2}(i) (exhausting $\theta_0 \in \{2, 3\}$ down to $E(H) = \emptyset$); once $H$ has no degree-$1$ vertices and $E(H) \ne \emptyset$, every edge has endpoints of degree $\ge 2$, forcing $\theta_0 = 4$ and $\Delta_A(H), \Delta_B(H) \le 2$, which is $4$-colored by Lemma~\ref{lem:nak1swap} with $q = 2$.
 \end{remark}
 
-For an edge $e \in E(G)$, let $\mathrm{cf}_G(e) := |\{f \in E(G) : \texttt{EdgesConflict}\;G\;e\;f\}|$. Deleting edges can only decrease degrees, Ore-degree, and edge conflicts ($H \subseteq G \implies \texttt{EdgesConflict}\;H\;e_1\;e_2 \implies \texttt{EdgesConflict}\;G\;e_1\;e_2$). Consequently, if $\mathrm{cf}_G(e) < K$ and $G - e$ admits a strong $K$-edge-coloring, then $G$ also admits a strong $K$-edge-coloring by assigning $e$ any color in $\{0, \dots, K-1\}$ absent from its at most $K - 1$ conflicting edges. We record Tseng's three conflict lemmas~\cite[Lemmas~1--3]{Tseng26} in the exact form used in \texttt{StrongEdge/Foundations.lean}.
+\noindent\textbf{Caution on single-edge deletion versus vertex-incidence deletion.} For $e \in E(G)$, write $\mathrm{cf}_G(e) := |\{f \in E(G) : \texttt{EdgesConflict}\;G\;e\;f\}|$. Although $H \subseteq G$ implies $\texttt{EdgesConflict}\;H\;e_1\;e_2 \implies \texttt{EdgesConflict}\;G\;e_1\;e_2$, the converse fails when a single non-pendant edge is removed: in $P_4 = v_1 v_2 v_3 v_4$, deleting $v_2 v_3$ lets $v_1 v_2$ and $v_3 v_4$ receive the same color in $P_4 - v_2 v_3$, and restoring $v_2 v_3$ makes $v_1 v_2$ and $v_3 v_4$ conflict in $P_4$ regardless of the color given to $v_2 v_3$. By contrast, two subgraph operations \emph{do} preserve \texttt{EdgesConflict} in both directions on all surviving edges:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,before=\raggedright]
+  \item \emph{Induced vertex-set deletion $G - U$} (\texttt{restrictOut G U} in \texttt{StrongEdge/\allowbreak StarLeavesT1.lean}): no edge of $G - U$ has an endpoint in $U$, so surviving edges conflict in $G - U$ precisely when they conflict in $G$ (\texttt{edgesConflict\_\allowbreak restrictOut\_\allowbreak iff}).
+  \item \emph{Vertex-incidence deletion $G - E_G(x)$}: formalized via $G.\texttt{deleteIncidenceSet}\;x$ in \texttt{Foundations.lean} (\texttt{edgesConflict\_\allowbreak deleteIncidenceSet\_\allowbreak iff}), no surviving edge meets $x$, so two surviving edges conflict in $G - E_G(x)$ if and only if they conflict in $G$. Any strong $K$-coloring of $G - E_G(x)$ is therefore a valid partial strong $K$-coloring \texttt{IsStrongOn} of $G$, to which the deleted incident edges at $x$ can be reinserted one by one whenever each inserted edge conflicts in $G$ with fewer than $K$ already-colored edges (\texttt{IsStrongOn.\allowbreak insertEdge}).
+\end{enumerate}
+In particular, at a leaf $x$ of degree $1$ with $N_G(x) = \{b\}$, deleting the sole incident edge $xb$ coincides with \texttt{G.deleteIncidenceSet x}, so leaf deletion always preserves surviving conflicts.
 
-\begin{lemma}[Bipartite conflict bound~{\cite[Lemma~1]{Tseng26}}]\label{lem:conflict}
-Let $G$ be bipartite with parts $(A, B)$ and let $xb \in E(G)$ with $x \in A$, $b \in B$. An edge $e \in E(G) \setminus \{xb\}$ conflicts with $xb$ if and only if $e$ has an endpoint in $N_G(x) \cup N_G(b)$. Hence
+\begin{lemma}[Bipartite conflict count and Lean upper bound~{\cite[Lemma~1]{Tseng26}}]\label{lem:conflict}
+Let $G$ be bipartite with parts $(A, B)$ and let $xb \in E(G)$ with $x \in A$, $b \in B$. An edge $e \in E(G) \setminus \{xb\}$ conflicts with $xb$ if and only if $e$ has an endpoint in $N_G(x) \cup N_G(b)$, giving the exact identity
 \[
   \mathrm{cf}_G(xb) = \sum_{y \in N_G(b)} d_G(y) + \sum_{c \in N_G(x) \setminus \{b\}} \bigl(d_G(c) - |N_G(c) \cap N_G(b)|\bigr) - 1.
 \]
+In \texttt{StrongEdge/Foundations.lean} (\texttt{conflictFinset\_card\_le}), only the upper bound $\le$ (obtained via \texttt{card\_union\_le} and \texttt{card\_biUnion\_le}) is needed and formalized.
 \end{lemma}
 
 \begin{proof}
-Because $G$ is bipartite with $x \in N_G(b) \subseteq A$ and $b \in N_G(x) \subseteq B$, any edge sharing $x$ or $b$ meets $N_G(x) \cup N_G(b)$, and any disjoint edge $yc$ ($y \in A, c \in B$) joined to $xb$ by an edge of $G$ is joined via $yb$ ($y \in N_G(b)$) or $xc$ ($c \in N_G(x)$). Conversely, any $e \ne xb$ meeting $N_G(x) \cup N_G(b)$ either shares $x$ or $b$ or is joined to $xb$ through that endpoint. Partitioning $\{e \in E(G) : e \cap (N_G(x) \cup N_G(b)) \ne \emptyset\}$ into edges with $A$-endpoint in $N_G(b)$ (numbering $\sum_{y \in N_G(b)} d_G(y)$, including $xb$) and remaining edges at $c \in N_G(x) \setminus \{b\}$ whose $A$-endpoint lies outside $N_G(b)$ (numbering $d_G(c) - |N_G(c) \cap N_G(b)|$) and subtracting $1$ for $xb$ yields the identity.
+Because $G$ is bipartite with $x \in N_G(b) \subseteq A$ and $b \in N_G(x) \subseteq B$, an edge $e \ne xb$ shares an endpoint with $xb$ or is joined to $xb$ by an edge of $G$ if and only if $e$ meets $N_G(x) \cup N_G(b)$. Partitioning $\{e \in E(G) : e \cap (N_G(x) \cup N_G(b)) \ne \emptyset\}$ into the $\sum_{y \in N_G(b)} d_G(y)$ edges with $A$-endpoint in $N_G(b)$ (including $xb$) and, for each $c \in N_G(x) \setminus \{b\}$, the $d_G(c) - |N_G(c) \cap N_G(b)|$ edges at $c$ with $A$-endpoint outside $N_G(b)$, then subtracting $1$ for $xb$, yields equality (and union-bound inclusion yields $\le$).
 \end{proof}
 
-\begin{lemma}[Leaf and degree-two reductions~{\cite[Lemmas~2--3]{Tseng26}}]\label{lem:leaf-deg2}
+\begin{lemma}[Leaf reduction and degree-two conflict bounds~{\cite[Lemmas~2--3]{Tseng26}}]\label{lem:leaf-deg2}
 Let $G$ be bipartite with parts $(A, B)$, let $\theta_0 \ge 2$, and set $K := \lfloor \theta_0^2 / 4 \rfloor$. Suppose $\theta(G) \le \theta_0$.
 \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
-  \item If $v \in V(G)$ has $d_G(v) = 1$ with neighbor $u$, then $\mathrm{cf}_G(uv) \le (d_G(u) - 1)(\theta_0 - d_G(u)) + (\theta_0 - d_G(u)) - 1 < K$ (indeed $\mathrm{cf}_G(uv) \le (d_G(u) - 1)(\theta_0 - d_G(u)) \le \lfloor (\theta_0 - 1)^2 / 4 \rfloor < K$). Thus any fewest-edge graph $H$ with $\theta(H) \le \theta_0$ and $\chi'_s(H) > K$ has no vertices of degree $1$, and every non-isolated vertex $w$ satisfies $2 \le d_H(w) \le \theta_0 - 2$.
-  \item If $x \in A$ has $d_G(x) = 2$ with $N_G(x) = \{b, b'\}$, then
+  \item \emph{(Leaf deletion, \texttt{extend\_\allowbreak coloring\_\allowbreak of\_\allowbreak degree\_\allowbreak eq\_\allowbreak one}):} If $x \in V(G)$ has $d_G(x) = 1$ with neighbor $b$, then $\mathrm{cf}_G(xb) \le (d_G(b) - 1)(\theta_0 - d_G(b)) \le \lfloor (\theta_0 - 1)^2 / 4 \rfloor < K$. Because $G - xb = G.\texttt{delete\allowbreak IncidenceSet}\;x$ preserves conflicts among all surviving edges, any strong $K$-coloring of $G - xb$ extends greedily to $G$. Consequently, if $H$ has $\theta(H) \le \theta_0$ and no vertex of degree $1$, every non-isolated vertex $w$ satisfies $2 \le d_H(w) \le \theta_0 - 2$.
+  \item \emph{(Degree-two conflict inequality, \texttt{conflictFinset\_\allowbreak card\_\allowbreak le\_\allowbreak of\_\allowbreak degree\_\allowbreak eq\_\allowbreak two}):} If $x \in A$ has $d_G(x) = 2$ with $N_G(x) = \{b, b'\}$, then
   \[
     \mathrm{cf}_G(xb) = \sum_{y \in N_G(b)} d_G(y) + d_G(b') - |N_G(b) \cap N_G(b')| - 1.
   \]
-  In particular, if $\theta_0 \ge 9$, $2 \le d_G(w) \le \theta_0 - 2$ for every non-isolated $w$, and $d_G(b) = \theta_0 - 2$, then every $y \in N_G(b)$ has $d_G(y) = 2$, so choosing $x \in N_G(b)$ gives $\mathrm{cf}_G(xb) \le 2(\theta_0 - 2) + (\theta_0 - 2) - 1 - 1 = 3\theta_0 - 8 \le \lfloor \theta_0^2 / 4 \rfloor - 1 = K - 1$.
+  In particular, if $\theta_0 \ge 9$, $2 \le d_G(w) \le \theta_0 - 2$ for every non-isolated $w$, and $d_G(b) = \theta_0 - 2$, then every $y \in N_G(b)$ has $d_G(y) = 2$, so $\mathrm{cf}_G(xb) \le 2(\theta_0 - 2) + (\theta_0 - 2) - 1 - 1 = 3\theta_0 - 8 \le K - 1$ (\texttt{conflictFinset\_\allowbreak card\_\allowbreak lt\_\allowbreak of\_\allowbreak degree\_\allowbreak eq\_\allowbreak two\_\allowbreak ge\_\allowbreak nine}).
+  \item \emph{(Two-edge incidence deletion for $\theta_0 \ge 12$, \texttt{strong\_\allowbreak colorable\_\allowbreak of\_\allowbreak side\_\allowbreak three\_\allowbreak and\_\allowbreak oreDegree\_\allowbreak ge\_\allowbreak twelve}):} Under the hypotheses of~(ii) with $\Delta_A(G) \le 3$ and $\theta_0 \ge 12$, let $G' := G.\texttt{delete\allowbreak IncidenceSet}\;x$ remove \emph{both} $xb$ and $xb'$. Any strong $K$-coloring of $G'$ extends to $G$ by coloring $xb'$ and then $xb$: in $G'$, every edge conflicting in $G$ with $xb'$ either lies in $E_{G'}(b)$ ($\theta_0 - 3$ edges) or meets $N_G(b') \setminus \{x\}$ (at most $3(\theta_0 - 4)$ edges if $d_G(b') \le \theta_0 - 3$, or $2(\theta_0 - 3)$ edges if $d_G(b') = \theta_0 - 2$), totaling at most $4\theta_0 - 15 < K$ for $\theta_0 \ge 12$, after which $\mathrm{cf}_G(xb) \le 3\theta_0 - 8 < K$ colors $xb$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-For~(i), assume by symmetry $v = x \in A$ and $u = b \in B$ with $N_G(x) = \{b\}$. Every $y \in N_G(b) \setminus \{x\}$ satisfies $d_G(y) \le \theta_0 - d_G(b)$, while $d_G(x) = 1$, so Lemma~\ref{lem:conflict} gives $\mathrm{cf}_G(xb) = 1 + \sum_{y \in N_G(b) \setminus \{x\}} d_G(y) - 1 \le (d_G(b) - 1)(\theta_0 - d_G(b)) \le \lfloor (\theta_0 - 1)^2 / 4 \rfloor \le K - 1$ for all $\theta_0 \ge 2$. Once degree-$1$ vertices are absent, any edge $wz$ has $d_H(z) \ge 2$, forcing $d_H(w) \le \theta_0 - 2$. Part~(ii) specializes Lemma~\ref{lem:conflict} to $N_G(x) \setminus \{b\} = \{b'\}$, using $|N_G(b) \cap N_G(b')| \ge |\{x\}| = 1$ and $4(3\theta_0 - 7) \le \theta_0^2$ for $\theta_0 \ge 9$ ($(\theta_0 - 6)^2 - 8 > 0$).
+For~(i), assume $x \in A$, $b \in B$, $N_G(x) = \{b\}$. Each $y \in N_G(b) \setminus \{x\}$ has $d_G(y) \le \theta_0 - d_G(b)$, giving $\mathrm{cf}_G(xb) = 1 + \sum_{y \in N_G(b) \setminus \{x\}} d_G(y) - 1 \le (d_G(b) - 1)(\theta_0 - d_G(b)) \le \lfloor (\theta_0 - 1)^2 / 4 \rfloor < K$, and \texttt{edgesConflict\_deleteIncidenceSet\_iff} preserves surviving conflicts. Part~(ii) specializes Lemma~\ref{lem:conflict} to $N_G(x) \setminus \{b\} = \{b'\}$, using $|N_G(b) \cap N_G(b')| \ge 1$ and $4(3\theta_0 - 7) \le \theta_0^2$ for $\theta_0 \ge 9$ ($(\theta_0 - 6)^2 - 8 > 0$). For~(iii), $\max\{(\theta_0 - 3) + 3(\theta_0 - 4),\, (\theta_0 - 3) + 2(\theta_0 - 3)\} = 4\theta_0 - 15$ for $\theta_0 \ge 6$, and $4(4\theta_0 - 14) \le \theta_0^2$ holds for all $\theta_0 \ge 12$ since $(\theta_0 - 8)^2 \ge 16 > 8$.
 \end{proof}
+
+\begin{remark}[Provenance and two-edge repair at $\theta(G) = 9$ versus $\theta(G) \in \{10, 11\}$]\label{rem:theta9}
+In Tseng~\cite[Theorem~2]{Tseng26} ($\Delta_A \le 3$, $\theta_0 \ge 9$), the case $\theta_0 \ge 10$ uses only leaf deletion (Lemma~\ref{lem:leaf-deg2}(i), leaving $\Delta_B(H) \le \theta_0 - 2$) and the $3\Delta_B$ theorem of Huang, Yu, and Zhou~\cite{HYZ17}: $3(8) = 24 \le 25$ at $\theta_0 = 10$ and $3(9) = 27 \le 30$ at $\theta_0 = 11$. At $\theta_0 = 9$ ($K = 20$), however, $3(7) = 21 > 20$; Tseng applies Lemma~\ref{lem:leaf-deg2}(ii) at $d_H(b) = 7, d_H(x) = 2$ ($N_H(x) = \{b, b'\}$) to obtain $\mathrm{cf}_H(xb) \le 19 < 20$ and deletes the single edge $xb$, which need not preserve conflicts between $xb'$ and $E_H(b) \setminus \{xb\}$ (moreover, when $d_H(b') = 6$, the $5$ vertices of $N_H(b') \setminus \{x\}$ can have degree $3$, giving $\mathrm{cf}_H(xb') = 22$ and $21$ $H'$-conflicts, so unadjusted greedy two-edge insertion on $H' := H.\texttt{deleteIncidenceSet}\;x$ can also stall). A $6$-line one-recolor step closes $\theta_0 = 9$: let $c_0$ be a strong $20$-coloring of $H' = H.\texttt{deleteIncidenceSet}\;x$. Every $H'$-edge conflicting in $H$ with $xb'$ outside $I_b := E_{H'}(b)$ ($|I_b| = 6$) meets $N_H(b') \setminus \{x\}$ ($\le 5 \cdot 3 = 15$ edges when $d_H(b') \le 6$, and $\le 6 \cdot 2 = 12$ edges when $d_H(b') = 7$). Pick $\alpha \in \{0, \dots, 19\}$ absent from those $\le 15$ edges; if $\alpha = c_0(x_j b)$ for some $x_j b \in I_b$, then $d_{H'}(b) = 6$, $d_{H'}(y) \le 2$ ($y \in N_{H'}(b)$), and $d_{H'}(b'_j) \le 7$ give $\mathrm{cf}_{H'}(x_j b) \le 12 + 7 - 1 - 1 = 17$, leaving a color $\beta \notin \{\alpha\} \cup c_0(\mathrm{cf}_{H'}(x_j b))$ ($\le 18 < 20$) to recolor $x_j b \mapsto \beta$ in $H'$, freeing $\alpha$ for $xb'$ before $\mathrm{cf}_H(xb) \le 19 < 20$ colors $xb$. Once $d_H(b) = 7$ is eliminated, $\Delta_B(H) \le 6$ invokes~\cite{HYZ17} ($3 \cdot 6 = 18 \le 20$); because \texttt{Solution.lean} avoids assuming external theorems ($D \le 5$ at $q = 6$ in~\cite{HYZ17}), $\theta \in \{9, 10, 11\}$ remain outside \texttt{hth}.
+\end{remark}
 
 \section{\texorpdfstring{$B$}{B}-singular decompositions for \texorpdfstring{$\Delta_A \le 2$}{Delta A <= 2} and \texorpdfstring{$\Delta_A \le 3$}{Delta A <= 3}}\label{sec:bsing}
 
@@ -146,7 +157,7 @@ For a $B$-singular labeling $\phi : E(G) \to \{0, \dots, q-1\}$, define the set 
 \[
   A_1(\phi) := \bigl\{a \in A : d_G(a) = 2 \text{ and both edges at } a \text{ have the same } \phi\text{-label}\bigr\}.
 \]
-Since the set of $B$-singular labelings is finite and nonempty, choose $\phi$ maximizing $|A_1(\phi)|$. Call an edge $e = ab \in E(G_i)$ ($a \in A, b \in B$) \emph{duplex} if $a \in A_1(\phi)$, and \emph{single} if $a \notin A_1(\phi)$.
+Since the set of $B$-singular labelings is finite and nonempty, choose $\phi$ maximizing $|A_1(\phi)|$ (via \texttt{Finset.max'\_mem}). Call an edge $e = ab \in E(G_i)$ ($a \in A, b \in B$) \emph{duplex} if $a \in A_1(\phi)$, and \emph{single} if $a \notin A_1(\phi)$.
 
 We claim that if $e = ab \in E(G_i)$ is single, then every $a^* \in N_G(b) \setminus \{a\}$ satisfies $d_{G_i}(a^*) = 0$ (Figure~\ref{fig:bsing}(a)). Suppose toward a contradiction that some $a^* \in N_G(b) \setminus \{a\}$ is incident to an edge $e^* = a^* b^* \in E(G_i)$. By $B$-singularity at $b$, the edge $a^* b$ cannot lie in $G_i$, so $\phi(a^* b) = k \ne i$. Thus $a^*$ is incident to $a^* b^* \in E(G_i)$ and $a^* b \in E(G_k)$, which forces $d_G(a^*) = 2$ and $a^* \notin A_1(\phi)$. Define $\phi'$ by swapping the labels of $ab$ and $a^* b$ ($\phi'(ab) = k$, $\phi'(a^* b) = i$) and leaving all other edges unchanged. Only $b \in B$ sees changed incident labels, and they are transposed, so $\phi'$ remains $B$-singular. Every vertex in $A_1(\phi)$ is distinct from $a$ and $a^*$ and retains its incident labels, while $a^*$ now has both incident edges labeled $i$. Hence $A_1(\phi) \cup \{a^*\} \subseteq A_1(\phi')$, contradicting the maximality of $|A_1(\phi)|$.
 
@@ -159,7 +170,7 @@ Combining the $q$ disjoint $2$-color palettes gives a strong $2q$-edge-coloring 
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:le2}]
-Proceed by induction on $|E(G)|$, fixing $\theta_0 := \theta(G)$ and $K := \lfloor \theta_0^2 / 4 \rfloor$. Remark~\ref{rem:edge-cases} settles $\theta_0 \le 3$ (including $E(G) = \emptyset$), so assume $\theta_0 \ge 4$. Remove isolated vertices; if some vertex has degree $1$, delete its incident edge and extend by Lemma~\ref{lem:leaf-deg2}(i). Otherwise every vertex has degree at least $2$, so $\Delta_B(G) \le \theta_0 - 2$ ($q := \theta_0 - 2 \ge 2$). Lemma~\ref{lem:nak1swap} yields a strong coloring with $2(\theta_0 - 2) \le \lfloor \theta_0^2 / 4 \rfloor = K$ colors, since $\theta_0^2 - 8\theta_0 + 16 = (\theta_0 - 4)^2 \ge 0$ and $(\theta_0^2 - 1) - 8(\theta_0 - 2) = (\theta_0 - 3)(\theta_0 - 5) \ge 0$ for odd $\theta_0 \ge 5$.
+Set $\theta_0 := \theta(G)$ and $K := \lfloor \theta_0^2 / 4 \rfloor$. Remark~\ref{rem:edge-cases} handles $\theta_0 \le 4$ (including $E(G) = \emptyset$), so assume $\theta_0 \ge 5$ and induct strongly on $|E(H)|$ over subgraphs $H$ with $\Delta_A(H) \le 2$ and $\theta(H) \le \theta_0$: if some vertex $x$ has $d_H(x) = 1$, delete \texttt{H.deleteIncidenceSet x} and extend by Lemma~\ref{lem:leaf-deg2}(i). Otherwise every non-isolated vertex has degree at least $2$, so $\Delta_B(H) \le \theta_0 - 2$ ($q := \theta_0 - 2 \ge 3$). Lemma~\ref{lem:nak1swap} yields a strong coloring with $2(\theta_0 - 2) \le \lfloor \theta_0^2 / 4 \rfloor = K$ colors, since $(\theta_0 - 4)^2 \ge 0$ and $(\theta_0 - 3)(\theta_0 - 5) \ge 0$ for odd $\theta_0 \ge 5$.
 \end{proof}
 
 \begin{figure}[htbp]
@@ -174,54 +185,54 @@ Proceed by induction on $|E(G)|$, fixing $\theta_0 := \theta(G)$ and $K := \lflo
 
   % Panel (a)
   \draw[rounded corners=4pt, draw=black!30] (0,-0.28) rectangle (6.6,5.0);
-  \node[anchor=north west, font=\footnotesize\bfseries] at (0.2,4.84) {(a) $1$-Swap augmentation ($\Delta_A \le 2$)};
+  \node[anchor=north west, font=\footnotesize\bfseries] at (0.18,4.84) {(a) $1$-Swap for single $ab \in E(G_i)$ ($\Delta_A \le 2$)};
 
-  \node[avert, label=left:{$a \notin A_1(\phi)$}] (a) at (1.8,3.2) {};
-  \node[avert, label=left:{$a^* \notin A_1(\phi)$}] (as) at (1.8,1.3) {};
+  \node[avert, label=left:{$a \notin A_1(\phi)$}] (a) at (1.85,3.2) {};
+  \node[avert, label=left:{$a^* \notin A_1(\phi)$}] (as) at (1.85,1.3) {};
   \node[bvert, label=right:{$b \in B$}] (b) at (4.7,2.4) {};
   \node[bvert, label=right:{$b' \in B$}] (bp) at (4.7,3.6) {};
   \node[bvert, label=right:{$b^* \in B$}] (bs) at (4.7,1.0) {};
 
   \draw[kedge] (a) -- node[above, sloped, font=\scriptsize] {$\phi \ne i$} (bp);
-  \draw[iedge] (a) -- node[above, sloped, font=\scriptsize] {$\phi = i$} (b);
+  \draw[iedge] (a) -- node[above, sloped, font=\scriptsize] {$\phi = i$ (single)} (b);
   \draw[kedge] (as) -- node[below, sloped, font=\scriptsize] {$\phi = k \ne i$} (b);
   \draw[iedge] (as) -- node[below, sloped, font=\scriptsize] {$\phi = i$} (bs);
 
-  \draw[<->, >=Stealth, thick, draw=black!75] (3.05,2.62) to[bend left=22] node[right=2.5pt, font=\scriptsize] {swap} (3.05,1.98);
+  \draw[<->, >=Stealth, thick, draw=black!75] (3.12,2.62) to[bend left=22] node[right=2.5pt, font=\scriptsize] {swap} (3.12,1.98);
   \node[font=\scriptsize, align=center] at (3.3,0.12) {Swapping $\phi(ab) \leftrightarrow \phi(a^* b)$ puts $a^* \in A_1(\phi')$};
 
   % Panel (b)
-  \draw[rounded corners=4pt, draw=black!30] (7.1,-0.28) rectangle (15.95,5.0);
-  \node[anchor=north west, font=\footnotesize\bfseries] at (7.3,4.84) {(b) Cycle $C \subseteq H_i$ and star hyperedge $E_C$ ($\Delta_A = 3$)};
+  \draw[rounded corners=4pt, draw=black!30] (7.1,-0.28) rectangle (16.05,5.0);
+  \node[anchor=north west, font=\footnotesize\bfseries] at (7.28,4.84) {(b) Conditional triplex-hit cycle $C \subseteq H_i$ ($\Delta_A = 3$)};
 
-  \node[bvert, label=left:{$b_0$}] (b0) at (8.0,3.4) {};
-  \node[avert, label=above:{$a_0$}] (a0) at (9.2,3.4) {};
-  \node[bvert, label=left:{$b_1$}] (b1) at (8.0,2.2) {};
-  \node[avert, label=above:{$a_1$}] (a1) at (9.2,2.2) {};
-  \node[bvert, label=left:{$b_2$}] (b2) at (8.0,1.0) {};
-  \node[avert, label=below:{$a_2$}] (a2) at (9.2,1.0) {};
+  \node[bvert, label=above:{$b_0$}] (b0) at (8.35,3.4) {};
+  \node[avert, label=above:{$a_0$}] (a0) at (9.55,3.4) {};
+  \node[bvert, label=right:{$b_1$}] (b1) at (8.35,2.2) {};
+  \node[avert, label=above:{$a_1$}] (a1) at (9.55,2.2) {};
+  \node[bvert, label=below:{$b_2$}] (b2) at (8.35,1.0) {};
+  \node[avert, label=below:{$a_2$}] (a2) at (9.55,1.0) {};
 
   \draw[iedge] (b0) -- (a0);
   \draw[kedge] (a0) -- (b1);
   \draw[iedge] (b1) -- (a1);
   \draw[kedge] (a1) -- (b2);
   \draw[iedge] (b2) -- (a2);
-  \draw[kedge] (a2) to[bend left=42] (b0);
+  \draw[kedge] (a2) .. controls (7.38,1.25) and (7.38,3.15) .. (b0);
 
-  \node[bvert, label=above:{$b'_0$}] (bp0) at (11.2,3.4) {};
-  \node[bvert, label=above:{$b'_1$}] (bp1) at (11.2,2.2) {};
-  \node[bvert, label=below:{$b'_2$}] (bp2) at (11.2,1.0) {};
+  \node[bvert, label=above:{$b'_0$}] (bp0) at (11.35,3.4) {};
+  \node[bvert, label=above:{$b'_1$}] (bp1) at (11.35,2.2) {};
+  \node[bvert, label=below:{$b'_2$}] (bp2) at (11.35,1.0) {};
 
   \draw[kedge] (a0) -- (bp0);
   \draw[kedge] (a1) -- (bp1);
   \draw[kedge] (a2) -- (bp2);
 
-  \draw[rounded corners=5pt, dashed, thick, draw=green!45!black, fill=green!4] (12.6,0.55) rectangle (14.95,3.85);
-  \node[font=\scriptsize, text=green!40!black] at (13.78,3.62) {$E_C \in \mathcal{H}_i$};
+  \draw[rounded corners=5pt, dashed, thick, draw=green!45!black, fill=green!4] (12.75,0.55) rectangle (15.10,3.85);
+  \node[font=\scriptsize, text=green!40!black] at (13.92,3.62) {$E'_C \in \mathcal{H}'_i$};
 
-  \node[tvert, label=right:{$v_0$}] (v0) at (13.35,3.1) {};
-  \node[tvert, label=right:{$v_1$}] (v1) at (13.35,2.1) {};
-  \node[tvert, label=right:{$v_2$}] (v2) at (13.35,1.1) {};
+  \node[tvert, label=right:{$v_0$}] (v0) at (13.50,3.1) {};
+  \node[tvert, label=right:{$v_1$}] (v1) at (13.50,2.1) {};
+  \node[tvert, label=right:{$v_2$}] (v2) at (13.50,1.1) {};
 
   \draw[iedge] (bp0) -- (v0);
   \draw[iedge] (bp1) -- (v1);
@@ -230,31 +241,31 @@ Proceed by induction on $|E(G)|$, fixing $\theta_0 := \theta(G)$ and $K := \lflo
   \draw[iedge] (v1) -- +(0.45,0.22); \draw[iedge] (v1) -- +(0.45,-0.22);
   \draw[iedge] (v2) -- +(0.45,0.22); \draw[iedge] (v2) -- +(0.45,-0.22);
 
-  \node[font=\scriptsize, align=center] at (11.52,0.02) {Solid: $E(G_i)$ (lonely / triplex); dashed: $E(G') \setminus E(G_i)$};
+  \node[font=\scriptsize, align=center] at (11.65,0.02) {Solid: $E(G_i)$ (lonely / triplex); dashed: $E(G') \setminus E(G_i)$};
 \end{tikzpicture}}
-\caption{Optimization in $B$-singular edge decompositions. (a) For $\Delta_A \le 2$, any $G_i$-edge at $a^* \in N_G(b) \setminus \{a\}$ permits a $1$-swap at $b$ creating a duplex vertex. (b) For $\Delta_A = 3$, an odd-half-length alternating cycle $C \subseteq H_i$ ($k = 3$) sends non-$G_i$ edges to distinct outside vertices $b'_t \notin V(H_i)$ incident to triplex stars $v_t \in A_1^{(i)}$.}\label{fig:bsing}
+\caption{Optimization in $B$-singular edge decompositions. (a) For $\Delta_A \le 2$, when $ab \in E(G_i)$ is \emph{single} ($a \notin A_1(\phi)$), any $G_i$-edge at $a^* \in N_G(b) \setminus \{a\}$ permits a $1$-swap at $b$ creating a duplex vertex. (b) For $\Delta_A = 3$, the conditional case of an odd-half-length alternating cycle $C \subseteq H_i$ ($k = 3$) in which every outside neighbor $b'_t \notin V(H_i)$ carries a triplex edge in $G_i$ and the incident triplex stars $v_0, v_1, v_2 \in A_1^{(i)}$ are distinct, yielding a $3$-edge $E'_C \in \mathcal{H}'_i$.}\label{fig:bsing}
 \end{figure}
 
-\subsection{Induced lonely subgraphs \texorpdfstring{$H_i$}{Hi}, cycle-free \texorpdfstring{$4q$}{4q}, and \texorpdfstring{$3q$}{3q} for \texorpdfstring{$q \le 5$}{q <= 5}}\label{subsec:hyz}
+\subsection{Induced lonely subgraphs \texorpdfstring{$H_i$}{Hi}, \texorpdfstring{$(|A_1|, |A_2|)$}{(|A1|, |A2|)}-optimized \texorpdfstring{$4q$}{4q}, and \texorpdfstring{$3q$}{3q} for \texorpdfstring{$q \le 5$}{q <= 5}}\label{subsec:hyz}
 
 Suppose now that $G$ has parts $(A, B)$ with $\Delta_A(G) \le 3$ and $\Delta_B(G) \le q$ ($q \ge 1$). Adding $3 - d_G(a)$ pendant vertices to $B$ for each $a \in A$ produces a supergraph $G'$ on $(A, B')$ in which $d_{G'}(a) = 3$ for every $a \in A$ and $\Delta_{B'}(G') \le q$; restricting any strong coloring of $G'$ to $E(G)$ yields a strong coloring of $G$.
 
-Following Huang, Yu, and Zhou~\cite[Section~2]{HYZ17} (e-print \texttt{arXiv:1806.07017v1}), given a $B'$-singular map $\phi : E(G') \to \{0, \dots, q-1\}$, each vertex $a \in A$ has one of three bucket profiles: \emph{type-1} ($a \in A_1(\phi)$, all $3$ incident edges in one $G_i$, called \emph{triplex} edges), \emph{type-2} ($a \in A_2(\phi)$, $2$ \emph{paired} edges in some $G_i$ and $1$ \emph{lonely} edge in some $G_j$, $j \ne i$), or \emph{type-3} ($3$ \emph{dispersed} edges in three distinct buckets). For each $i \in \{0, \dots, q-1\}$, let $H_i$ be the subgraph of $G'$ \emph{induced} by the set of endpoints of all lonely edges of $G_i$, and let $\mathcal{C}(\phi)$ be the collection of cycles in $\bigsqcup_{i=0}^{q-1} H_i$ of length $2k$ with $k \ge 3$ odd.
+Following Huang, Yu, and Zhou~\cite[Section~2]{HYZ17} (e-print \texttt{arXiv:1806.07017v1}, Definition~2.1), given a $B'$-singular map $\phi : E(G') \to \{0, \dots, q-1\}$, each vertex $a \in A$ has one of three bucket profiles: \emph{type-1} ($a \in A_1(\phi)$, all $3$ incident edges in one $G_i$, called \emph{triplex} edges), \emph{type-2} ($a \in A_2(\phi)$, $2$ \emph{paired} edges in some $G_i$ and $1$ \emph{lonely} edge in some $G_j$, $j \ne i$), or \emph{type-3} ($3$ \emph{dispersed} edges in three distinct buckets). For each $i \in \{0, \dots, q-1\}$, let $H_i$ be the subgraph of $G'$ \emph{induced} by the set of endpoints of all lonely edges of $G_i$, and let $\mathcal{C}(\phi)$ be the collection of cycles in $\bigsqcup_{i=0}^{q-1} H_i$ of length $2k$ with $k \ge 3$ odd.
 
-\begin{lemma}[Structure of $H_i$ at a lexicographic optimum~{\cite[Lemmas~2.1--2.9]{HYZ17}}]\label{lem:hyz-struct}
+\begin{lemma}[Structure of $H_i$ at a lexicographic optimum~{\cite[Definition~2.1 and Lemmas~2.2--2.10]{HYZ17}}]\label{lem:hyz-struct}
 Choose a $B'$-singular map $\phi$ maximizing the triple $(|A_1(\phi)|, |A_2(\phi)|, -|\mathcal{C}(\phi)|)$ lexicographically. Fix $i \in \{0, \dots, q-1\}$, and write $A_1^{(i)} := \{v \in A_1(\phi) : E_{G'}(v) \subseteq E(G_i)\}$.
 \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
   \item If $ab \in E(G_i)$ is lonely or dispersed and $a_1 \in N_{G'}(b) \setminus \{a\}$ is incident to an edge $f \in E(G_i)$, then $f$ is lonely (else swapping $\phi(ab) \leftrightarrow \phi(a_1 b)$ increases $(|A_1|, |A_2|)$).
   \item No two lonely edges of $G_i$ share an endpoint; any two adjacent non-lonely edges in $H_i$ meet in $B'$ (else a $2$-swap at the two $B'$-neighbors of their shared $A$-vertex creates a type-1 vertex and strictly increases $|A_1|$). Hence $d_{H_i}(a) \le 2$ for all $a \in A \cap V(H_i)$.
-  \item Every connected component $Q$ of $H_i$ has at most one cycle: either $Q$ is a tree with one vertex $u \in A \cap V(Q)$ of $d_Q(u) = 1$, or $Q$ contains one even cycle $C = b_0 a_0 b_1 a_1 \dots b_{k-1} a_{k-1} b_0$ ($k \ge 2$) alternating between lonely edges $b_t a_t \in E(G_i)$ and non-lonely edges $a_t b_{t+1} \notin E(G_i)$, with $Q - E(C)$ a forest of trees rooted on $B' \cap V(C)$ in which each non-cycle lonely edge joins parent $a \in A$ to child $b \in B'$.
-  \item For each $a_t \in A \cap V(C)$ on a cycle $C \subseteq H_i$, its third neighbor $b'_t \in N_{G'}(a_t) \setminus \{b_t, b_{t+1}\}$ lies in $B' \setminus V(H_i)$, and any $G_i$-edge incident to $b'_t$ is a triplex edge of some $v \in A_1^{(i)}$.
-  \item Two distinct cycles $C_1 \ne C_2$ in $H_i$ never send outside edges to two distinct neighbors $x_1 \ne x_2$ of the same star $v \in A_1^{(i)}$ (else a $4$-swap converts two cycle vertices into type-1 while losing only $v$, increasing $|A_1|$ by $+1$). If $k \ge 3$ is odd, consecutive cycle vertices $a_t, a_{t+1}$ never satisfy $b'_t = b'_{t+1}$ (else a $1$-swap at $b_{t+1}$ preserves $|A_1|, |A_2|$, destroys $C$ in $H_i$, and creates at most a $4$-cycle in another bucket, decreasing $|\mathcal{C}(\phi)|$).
+  \item \textup{(Lemmas~2.5, 2.9, and~2.10 of~\cite{HYZ17})} Every connected component $Q$ of $H_i$ has at most one cycle: either $Q$ is a tree with a sole vertex $u \in A \cap V(Q)$ of $d_Q(u) = 1$ (rooted at $u$'s lonely partner in $B'$), or $Q$ contains one even cycle $C = b_0 a_0 b_1 a_1 \dots b_{k-1} a_{k-1} b_0$ ($k \ge 2$) alternating between lonely edges $b_t a_t \in E(G_i)$ and non-lonely edges $a_t b_{t+1} \notin E(G_i)$, with $Q - E(C)$ a forest of alternating trees rooted on $B' \cap V(C)$ in which every non-cycle lonely edge joins a parent $a \in A$ to its sole child $b \in B'$ (Lemma~2.10).
+  \item For each $a_t \in A \cap V(C)$ on a cycle $C \subseteq H_i$, its third neighbor $b'_t \in N_{G'}(a_t) \setminus \{b_t, b_{t+1}\}$ lies in $B' \setminus V(H_i)$, and any $G_i$-edge incident to $b'_t$ is a triplex edge of some $v \in A_1^{(i)}$ (Lemma~2.6).
+  \item Two distinct cycles $C_1 \ne C_2$ in $H_i$ never send outside edges to two distinct neighbors $x_1 \ne x_2$ of the same star $v \in A_1^{(i)}$ (Lemma~2.7). If $k \ge 3$ is odd, consecutive cycle vertices $a_t, a_{t+1}$ never satisfy $b'_t = b'_{t+1}$ (Lemma~2.8: else a $1$-swap at $b_{t+1}$ preserves $|A_1|, |A_2|$ and decreases $|\mathcal{C}(\phi)|$).
 \end{enumerate}
 \end{lemma}
 
-Condition~(i)--(iv) alone (maximizing $(|A_1|, |A_2|)$ without cycle parity) already suffices for the $4q$ bound of Bensmail, Lagoutte, and Valicov~\cite{BLV16}, which closes all $\theta(G) \ge 12$ cleanly.
+Maximizing $(|A_1(\phi)|, |A_2(\phi)|)$ alone---omitting the third objective $-|\mathcal{C}(\phi)|$ and any triplex-star hypergraph pre-coloring---already yields properties~(i)--(iv) and suffices for the $4q$ bound of Bensmail, Lagoutte, and Valicov~\cite{BLV16}, which still colors lonely cycles explicitly using the fourth color in each bucket and closes all $\theta(G) \ge 12$.
 
-\begin{lemma}[Cycle-free $4q$ and $3q$ ($q \le 5$) bounds; \texttt{StrongEdge/\allowbreak BSingular3Delta.lean}]\label{lem:bsing34}
+\begin{lemma}[$(|A_1|, |A_2|)$-optimized $4q$ and $3q$ ($q \le 5$); \texttt{StrongEdge/\allowbreak BSingular\allowbreak 3Delta.\allowbreak lean}]\label{lem:bsing34}
 Let $G$ be bipartite with parts $(A, B)$, $\Delta_A(G) \le 3$, and $\Delta_B(G) \le q$ ($q \ge 1$).
 \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
   \item \textup{(Adapting~\cite{BLV16})} For every $q \ge 1$, $\chi'_s(G) \le 4q$.
@@ -263,63 +274,58 @@ Let $G$ be bipartite with parts $(A, B)$, $\Delta_A(G) \le 3$, and $\Delta_B(G) 
 \end{lemma}
 
 \begin{proof}
-Pass to the $A$-$3$-regular padded supergraph $G'$ and fix $\phi$ as in Lemma~\ref{lem:hyz-struct}. By Lemma~\ref{lem:hyz-struct}(i) and $B'$-singularity, within each bucket $G_i$:
+Pass to the $A$-$3$-regular padded supergraph $G'$. By Lemma~\ref{lem:hyz-struct}(i) and $B'$-singularity, within each bucket $G_i$:
 \begin{itemize}[leftmargin=2em]
   \item Triplex stars $v \in A_1^{(i)}$ are pairwise conflict-free in $G'$ ($N_{G'}(v) \subseteq B'$ has no other $G_i$-edges).
   \item Paired pairs $\{ab_1, ab_2\} \subseteq E(G_i)$ share no $G'$-conflicts with other paired pairs or triplex stars except possibly via $a$'s third neighbor $b_3$: if $b_3$ carries a $G_i$-edge $f$, then $ab_1$ and $ab_2$ conflict with $f$ (and with each other), seeing at most $1$ already-colored edge before the pair is colored ($2$ colors suffice for the pair in a palette of size $\ge 3$).
   \item Each dispersed edge $e = ab \in E(G_i)$ sees $0$ non-lonely $G_i$-edges across $N_{G'}(b) \setminus \{a\}$ by Lemma~\ref{lem:hyz-struct}(i) and at most $1$ $G_i$-edge at each of the two vertices of $N_{G'}(a) \setminus \{b\}$. Moreover, if such an edge is lonely, it is colored \emph{after} dispersed edges. Hence $e$ sees at most $2$ already-colored $G_i$-conflicts.
 \end{itemize}
 
-\emph{Part~(i) ($4$ colors per $G_i$).} Color triplex stars in $\{0, 1, 2\}$, then paired edges, then dispersed edges. On each cycle $C = b_0 a_0 \dots b_{k-1} a_{k-1} b_0 \subseteq H_i$, $H_i$ is induced in $G'$ with $d_{H_i}(a_t) = 2$, so $e_t = b_t a_t$ conflicts among $E(G_i)$ before tree coloring only with $e_{t-1}$, $e_{t+1}$, and at most $1$ triplex edge at $b'_t$ (total $\le 3$ conflicts, leaving a choice in $\{0, 1, 2, 3\}$ even at $e_{k-1}$). Finally, color tree lonely edges outward by BFS from each root: each child edge $ab$ sees at most its parent lonely edge (at $a$'s $H_i$-parent in $B'$) plus at most $1$ edge at $a$'s third neighbor (total $\le 2 < 4$).
+\emph{Part~(i) ($4$ colors per $G_i$, maximizing $(|A_1|, |A_2|)$ without $-|\mathcal{C}(\phi)|$).} Color triplex stars in $\{0, 1, 2\}$, then paired edges, then dispersed edges. Next color all lonely cycle edges (\texttt{S\_per}): on each cycle $C = b_0 a_0 \dots b_{k-1} a_{k-1} b_0 \subseteq H_i$, $H_i$ is induced in $G'$ with $d_{H_i}(a_t) = 2$, so $e_t = b_t a_t$ conflicts before tree coloring only with $e_{t-1}$, $e_{t+1}$, and at most $1$ triplex edge at $b'_t$ (total $\le 3$ conflicts, leaving a color in $\{0, 1, 2, 3\}$ at every cycle edge including $e_{k-1}$). Finally, color tree lonely edges outward by layered reachability from each cycle or tree root (Lemma~\ref{lem:hyz-struct}(iii)): each child edge $ab$ sees at most its parent lonely edge plus at most $1$ edge at $a$'s third neighbor (total $\le 2 < 4$).
 
-\emph{Part~(ii) ($3$ colors per $G_i$ when $q \le 5$).} Before paired, dispersed, and lonely edges are colored, each cycle edge $e_t = b_t a_t$ on $C \subseteq H_i$ sees at most $1$ triplex edge (at $b'_t \notin V(H_i)$, Lemma~\ref{lem:hyz-struct}(iv)), leaving a list $L_t \subseteq \{0, 1, 2\}$ of size $|L_t| \ge 2$, while cycle edges induce $K_2$ ($k = 2$) or $C_k$ ($k \ge 3$) in $L(G')^2$. Every even cycle ($k$ even) is $2$-choosable from arbitrary lists of size $\ge 2$. An odd cycle ($k \ge 3$ odd) fails to be list-colorable from lists of size $\ge 2$ in $\{0, 1, 2\}$ if and only if all $k$ lists equal the same $2$-subset, meaning every $b'_t$ ($0 \le t < k$) touches a triplex edge of the \emph{same} color $c \in \{0, 1, 2\}$.
+\emph{Part~(ii) ($3$ colors per $G_i$ when $q \le 5$, maximizing $(|A_1|, |A_2|, -|\mathcal{C}(\phi)|)$).} Before paired, dispersed, and lonely edges are colored, each cycle edge $e_t = b_t a_t$ on $C \subseteq H_i$ sees at most $1$ triplex edge (at $b'_t \notin V(H_i)$, Lemma~\ref{lem:hyz-struct}(iv)), leaving a list $L_t \subseteq \{0, 1, 2\}$ of size $|L_t| \ge 2$, while cycle edges induce $K_2$ ($k = 2$) or $C_k$ ($k \ge 3$) in $L(G')^2$. Every even-$k$ cycle is $2$-choosable from lists of size $\ge 2$. An odd-$k$ cycle ($k \ge 3$ odd) fails to be list-colorable from lists of size $\ge 2$ in $\{0, 1, 2\}$ if and only if all $k$ lists coincide of size $2$, meaning every $b'_t$ ($0 \le t < k$) carries a triplex edge of the \emph{same} color $c \in \{0, 1, 2\}$.
 
-Note a subtle point in~\cite[p.~1147]{HYZ17}: although Lemma~\ref{lem:hyz-struct}(v) prevents two cycles $C_1 \ne C_2$ from touching \emph{distinct} neighbors $x_1 \ne x_2$ of a star $v \in A_1^{(i)}$, multiple cycles in $H_i$ can share the \emph{same} outside vertex $x_v \in N_{G'}(v)$. We handle this directly as follows (Figure~\ref{fig:bsing}(b)). For any odd-$k$ cycle $C$ where every $b'_t$ carries a triplex edge, Lemma~\ref{lem:hyz-struct}(v) gives $b'_t \ne b'_{t+1}$ around the odd cycle $C$, forcing $|\{b'_0, \dots, b'_{k-1}\}| \ge 3$. If two distinct vertices in $\{b'_0, \dots, b'_{k-1}\}$ belong to the same star $v \in A_1^{(i)}$, their triplex edges at $v$ receive distinct colors in $\{0, 1, 2\}$, so $C$'s forbidden colors are non-constant regardless of how $v$ permutes its palette. Otherwise, $C$ meets at least $3$ distinct stars in $A_1^{(i)}$, each at a single neighbor $x_v \in N_{G'}(v)$; choose a $3$-element subset $E'_C \subseteq A_1^{(i)}$ of those stars. By Lemma~\ref{lem:hyz-struct}(v), across \emph{all} such odd-$k$ cycles in $H_i$, each star $v \in A_1^{(i)}$ participates via at most one primary neighbor $x_v \in N_{G'}(v)$. Because $x_v$ has $1$ edge in $G_i$ ($v x_v$) and $d_{G'}(x_v) \le q$, at most $q - 1$ cycle vertices $a_t$ can be adjacent to $x_v$; since cycles in $H_i$ are vertex-disjoint, $v$ belongs to at most $D := q - 1 \le 4$ sets $E'_C$ in the $3$-uniform multihypergraph $\mathcal{H}'_i$.
+Note a subtle point in~\cite[p.~1147]{HYZ17}: although Lemma~\ref{lem:hyz-struct}(v) prevents two cycles $C_1 \ne C_2$ from touching \emph{distinct} neighbors $x_1 \ne x_2$ of a star $v \in A_1^{(i)}$, multiple cycles in $H_i$ can share the \emph{same} outside vertex $x_v \in N_{G'}(v)$. For any odd-$k$ cycle $C$ where every $b'_t$ carries a triplex edge, Lemma~\ref{lem:hyz-struct}(v) gives $b'_t \ne b'_{t+1}$ around $C$, forcing $|\{b'_0, \dots, b'_{k-1}\}| \ge 3$. If two distinct vertices in $\{b'_0, \dots, b'_{k-1}\}$ belong to the same star $v \in A_1^{(i)}$, their triplex edges at $v$ receive distinct colors in $\{0, 1, 2\}$, breaking monochromaticity automatically. Otherwise $C$ meets at least $3$ distinct stars in $A_1^{(i)}$ (Figure~\ref{fig:bsing}(b)); choose a $3$-element subset $E'_C \subseteq A_1^{(i)}$ of those stars. By Lemma~\ref{lem:hyz-struct}(v), across all such odd-$k$ cycles in $H_i$, each star $v \in A_1^{(i)}$ participates via at most one primary neighbor $x_v \in N_{G'}(v)$. Because $x_v$ has $1$ edge in $G_i$ ($v x_v$) and $d_{G'}(x_v) \le q$, at most $q - 1$ cycle vertices $a_t$ can be adjacent to $x_v$; since cycles in $H_i$ are vertex-disjoint, $v$ belongs to at most $D := q - 1 \le 4$ sets $E'_C$ in the $3$-uniform multihypergraph $\mathcal{H}'_i$.
 
-To $3$-color $A_1^{(i)}$ (assigning each $v$'s color to its primary edge $v x_v$ and the other two colors of $\{0, 1, 2\}$ to its remaining two edges) so no $E'_C \in \mathcal{H}'_i$ is monochromatic:
+To assign vertex colors $\mathrm{col} : A_1^{(i)} \to \{0, 1, 2\}$ (giving each $v$'s color to its primary edge $v x_v$ and the other two colors of $\{0, 1, 2\}$ to its remaining two edges) so every $3$-edge $E'_C \in \mathcal{H}'_i$ is \emph{nonmonochromatic}:
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
   \item For any subset $S$ of degree-$4$ stars in $\mathcal{H}'_i$, counting incidences gives $4|S| \le 3|\mathcal{I}(S)|$, so $|\mathcal{I}(S)| \ge |S|$. By Hall's marriage theorem (\texttt{Mathlib.Combinatorics.Hall.Finite}), match each degree-$4$ star $v$ to a distinct incident $3$-edge $E'_{j(v)} \ni v$, setting $\mathrm{om}(j) := v$ on matched edges and choosing any $\mathrm{om}(j) \in E'_j$ on unmatched edges. Every star $w \in A_1^{(i)}$ then has residual pair-degree $\mathrm{pairDeg}(w) := |\{j : w \in E'_j \setminus \{\mathrm{om}(j)\}\}| \le 3$, so the simple pair-graph $H$ joining $u \ne v$ whenever $\{u, v\} = E'_j \setminus \{\mathrm{om}(j)\}$ satisfies $d_H(w) \le \mathrm{pairDeg}(w) \le 3$.
   \item Let $U_0 \subseteq A_1^{(i)}$ be the union of all $K_4$ connected components of $H$. On $A_1^{(i)} \setminus U_0$, every connected component of $H$ has maximum degree at most $3$ and is not $K_4$, hence admits a proper $3$-coloring into $\{0, 1, 2\}$ by Brooks' theorem at $\Delta \le 3$ (\texttt{three\_\allowbreak color\_\allowbreak of\_\allowbreak deg\_\allowbreak le\_\allowbreak three\_\allowbreak no\_\allowbreak k4}: components with a vertex of degree $\le 2$ are colored in reverse BFS order; disconnected graphs split across $0$-edge cuts; connected $3$-regular graphs with a $1$- or $2$-edge cut color both sides from their cut endpoints of induced degree $\le 2$ and align across the $\le 2$ cut edges via a cyclic shift in $\mathbb{Z}/3\mathbb{Z}$; and $3$-edge-connected $3$-regular non-cliques are $2$-vertex-connected and contain an induced $2$-path $a - v - b$ with $H - \{a, b\}$ connected, found directly when $3$-vertex-connected or inside a smallest-cardinality $2$-vertex-cut block, allowing $a, b \mapsto 0$ and reverse-distance extension to $v$).
-  \item Peel the remaining $K_4$ components $U \subseteq U_0$ by strong induction on $|U|$ (\texttt{three\_\allowbreak color\_\allowbreak three\_\allowbreak uniform\_\allowbreak of\_\allowbreak deg\_\allowbreak le\_\allowbreak four}): if $U \ne \emptyset$ is a union of $K_4$ components of $H$, every $u \in U$ satisfies $3 = d_H(u) \le \mathrm{pairDeg}(u) \le 3$ and no residual pair crosses $\partial U$. If $\mathrm{om}(j) \in U$ held whenever $E'_j \setminus \{\mathrm{om}(j)\} \subseteq U$, double-counting incidences on $U$ (\texttt{pairDeg\_\allowbreak sum\_\allowbreak le\_\allowbreak of\_\allowbreak om\_\allowbreak closed}) would give $9|U| = 3\sum_{u \in U} \mathrm{pairDeg}(u) \le 8|U|$, a contradiction. Thus some $3$-edge $E'_{j^*}$ has $E'_{j^*} \setminus \{x\} = \{a, b\} \subseteq U$ with $x := \mathrm{om}(j^*) \notin U$. On the $K_4$ component $K = \{a, b, c, d\} \subseteq U$ of $a$, $d_H(a) = 3 = \mathrm{pairDeg}(a)$ implies $j^*$ is the sole index with $E'_j \setminus \{\mathrm{om}(j)\} = \{a, b\}$; assigning $a, b \mapsto c_1 \in \{0, 1, 2\} \setminus \{c(x)\}$ and $\{c, d\} \mapsto \{0, 1, 2\} \setminus \{c_1\}$ leaves every $E'_j$ disjoint from $U \setminus K$ bichromatic and reduces $U$ to $U \setminus K$.
+  \item Peel the remaining $K_4$ components $U \subseteq U_0$ by strong induction on $|U|$ (\texttt{three\_\allowbreak color\_\allowbreak three\_\allowbreak uniform\_\allowbreak of\_\allowbreak deg\_\allowbreak le\_\allowbreak four}): if $U \ne \emptyset$ is a union of $K_4$ components of $H$, every $u \in U$ satisfies $3 = d_H(u) \le \mathrm{pairDeg}(u) \le 3$ and no residual pair crosses $\partial U$. If $\mathrm{om}(j) \in U$ held whenever $E'_j \setminus \{\mathrm{om}(j)\} \subseteq U$, double-counting incidences on $U$ (\texttt{pairDeg\_\allowbreak sum\_\allowbreak le\_\allowbreak of\_\allowbreak om\_\allowbreak closed}) would give $9|U| = 3\sum_{u \in U} \mathrm{pairDeg}(u) \le 8|U|$, a contradiction. Thus some $3$-edge $E'_{j^*}$ has $E'_{j^*} \setminus \{x\} = \{a, b\} \subseteq U$ with $x := \mathrm{om}(j^*) \notin U$. On the $K_4$ component $K = \{a, b, c, d\} \subseteq U$ of $a$, $d_H(a) = 3 = \mathrm{pairDeg}(a)$ implies $j^*$ is the sole index with $E'_j \setminus \{\mathrm{om}(j)\} = \{a, b\}$ (\texttt{eq\_of\_erase\_om\_eq\_pair}). Choosing pairwise distinct $c_1, c_2, c_3 \in \{0, 1, 2\}$ with $c_1 \ne \mathrm{col}(x)$ and assigning \emph{both} $a, b \mapsto c_1$, $c \mapsto c_2$, and $d \mapsto c_3$ intentionally gives $a$ and $b$ the same color while keeping $E'_{j^*} = \{a, b, x\}$ ($c_1 \ne \mathrm{col}(x)$) and every other $E'_j$ meeting $K$ in its residual pair (which contains $c$ or $d$) nonmonochromatic, reducing $U$ to $U \setminus K$.
 \end{enumerate}
-With triplex stars colored, paired edges, dispersed edges, cycle lonely edges, and BFS tree lonely edges all receive valid colors in $\{0, 1, 2\}$, proving $\chi'_s(G) \le 3q$.
+With triplex stars colored, paired edges, dispersed edges, cycle lonely edges, and rooted tree lonely edges all receive valid colors in $\{0, 1, 2\}$, proving $\chi'_s(G) \le 3q$.
 \end{proof}
 
-\section{Star-with-leaves and boundary-free reductions at \texorpdfstring{$\theta \in \{6, 7, 8\}$}{theta in {6, 7, 8}}}\label{sec:reductions}
+\section{Star-with-leaves and clopen/bridge reductions at \texorpdfstring{$\theta \in \{6, 7, 8\}$}{theta in {6, 7, 8}}}\label{sec:reductions}
 
-We now establish the multi-edge reductions that overcome the local degree-two barriers at $\theta(G) \in \{6, 7, 8\}$.
+We now establish the induced star-with-leaves and clopen/bridge reductions that close $\theta(G) \in \{6, 7, 8\}$ without single-edge degree-two deletion.
 
-\subsection{Star-with-leaves core reduction at \texorpdfstring{$\theta(G) \le 7$}{theta(G) <= 7} and \texorpdfstring{$\theta(G) = 6$}{theta(G) = 6}}\label{subsec:t1}
+\subsection{Star-with-leaves core reduction at \texorpdfstring{$\theta(G) \le 7$}{theta(G) <= 7} and side-bounded \texorpdfstring{$\theta(G) \le 6$}{theta(G) <= 6}}\label{subsec:t1}
 
 \begin{lemma}[Degree-$5$ star-with-leaves reduction; \texttt{StrongEdge/\allowbreak StarLeavesT1.lean}]\label{lem:t1}
-Let $H$ be a finite simple bipartite graph with $\theta(H) \le 7$, $d_H(w) \ge 2$ for every non-isolated vertex $w$, and $\mathrm{cf}_H(e) \ge 12$ for every $e \in E(H)$. Suppose $b \in V(H)$ satisfies $d_H(b) = 5$. If $H'' := H - (\{b\} \cup N_H(b))$ admits a strong $12$-edge-coloring, then $H$ admits a strong $12$-edge-coloring.
+Let $H$ be a finite simple bipartite graph with $\theta(H) \le 7$, and suppose $b \in V(H)$ satisfies $d_H(b) = 5$ and $d_H(x) = 2$ for every $x \in N_H(b)$. If the induced subgraph $H'' := H - (\{b\} \cup N_H(b))$ admits a strong $12$-edge-coloring, then $H$ admits a strong $12$-edge-coloring.
 \end{lemma}
 
 \begin{proof}
-Let $(A, B)$ be a bipartition of $H$ with $b \in B$ and $N_H(b) = \{x_1, \dots, x_5\} \subseteq A$ (Figure~\ref{fig:starleaves}). Because $\theta(H) \le 7$ and $d_H(w) \ge 2$, each $x_i$ satisfies $d_H(x_i) = 2$; write $N_H(x_i) = \{b, b'_i\}$ with $b'_i \in B \setminus \{b\}$, $e_i := x_i b$, and $f_i := x_i b'_i$ ($1 \le i \le 5$). Notice that $E(H) \setminus E(H'') = \{e_1, \dots, e_5, f_1, \dots, f_5\}$: no edge of $H$ joins two vertices of $\{b\} \cup N_H(b)$ other than $e_1, \dots, e_5$, and the only other edges meeting $N_H(b)$ are $f_1, \dots, f_5$.
+Let $(A, B)$ be a bipartition of $H$ with $b \in B$ and $N_H(b) = \{x_1, \dots, x_5\} \subseteq A$ (Figure~\ref{fig:starleaves}). Write $N_H(x_i) = \{b, b'_i\}$ with $b'_i \in B \setminus \{b\}$, $e_i := x_i b$, and $f_i := x_i b'_i$ ($1 \le i \le 5$). Notice that $H'' = \texttt{restrictOut}\;H\;(\{b\} \cup N_H(b))$ deletes an entire vertex set, so two edges of $H''$ conflict in $H''$ if and only if they conflict in $H$, and $E(H) \setminus E(H'') = \{e_1, \dots, e_5, f_1, \dots, f_5\}$.
 
-For each $i \in \{1, \dots, 5\}$, set $d_i := d_H(b'_i) \in \{2, 3, 4, 5\}$ and $m_i := |N_H(b) \cap N_H(b'_i)| = |\{j \in \{1, \dots, 5\} : b'_j = b'_i\}| \ge 1$, and write $r_i := d_i - m_i$ for the number of $H''$-edges incident to $b'_i$. By Lemma~\ref{lem:leaf-deg2}(ii) and $\sum_{y \in N_H(b)} d_H(y) = 10$,
+For each $i \in \{1, \dots, 5\}$, set $m_i := |N_H(b) \cap N_H(b'_i)| = |\{j \in \{1, \dots, 5\} : b'_j = b'_i\}| \ge 1$, and write $r_i := d_{H''}(b'_i) = d_H(b'_i) - m_i$ for the number of $H''$-edges incident to $b'_i$; since $x_i b'_i \in E(H)$ has $d_H(x_i) = 2$, $r_i + m_i = d_H(b'_i) \le 5$, so $r_i \in \{0, 1, 2, 3, 4\}$. Let $c_0 : E(H'') \to \{0, \dots, 11\}$ be a strong $12$-edge-coloring of $H''$, let $S_i \subseteq \{0, \dots, 11\}$ be the set of $c_0$-colors on the $r_i$ edges of $H''$ at $b'_i$ ($|S_i| \le r_i$), and let $M_i \subseteq \{0, \dots, 11\} \setminus S_i$ be the colors absent from all $H''$-edges conflicting with $f_i$ in $H$. Each of the $r_i$ neighbors $y \in N_{H''}(b'_i)$ satisfies $d_H(y) \le 7 - (r_i + m_i)$, contributing at most $r_i(7 - r_i - m_i)$ colored $H''$-edges in total, so
 \[
-  12 \le \mathrm{cf}_H(e_i) = 10 + r_i - 1 = 9 + r_i \implies r_i \ge 3.
+  |M_i| \ge 12 - r_i(7 - r_i - m_i)
 \]
-Since $d_i = r_i + m_i \le 5$ and $m_i \ge 1$, the triple $(d_i, m_i, r_i)$ must be one of $(4, 1, 3)$, $(5, 1, 4)$, or $(5, 2, 3)$. In particular, $m_i \in \{1, 2\}$, and whenever $m_i = 2$ we have $(d_i, r_i) = (5, 3)$.
+(\texttt{reduce\_star\_deg\_two} in \texttt{StrongEdge/StarLeavesT1.lean}). Moreover, $f_i$ and $f_j$ ($i \ne j$) conflict in $H$ if and only if $b'_i = b'_j$, whereas $e_i$ conflicts with all $9$ other edges in $\{e_1, \dots, e_5, f_1, \dots, f_5\}$ and, among $E(H'')$, only with the $r_i$ edges at $b'_i$ (colors $S_i$). Hence it suffices to choose $c(f_i) \in M_i$ injective on fibers of $b'$ so that $P := \{0, \dots, 11\} \setminus C_f$ ($C_f := \{c(f_1), \dots, c(f_5)\}$) admits a Hall SDR from $L_i := P \setminus S_i$ ($1 \le i \le 5$, \texttt{comb\_star\_ext\_deg5}).
 
-Let $c_0 : E(H'') \to \{0, \dots, 11\}$ be a strong $12$-edge-coloring of $H''$. For each $i$, let $S_i \subseteq \{0, \dots, 11\}$ be the set of $c_0$-colors on the $r_i$ edges of $H''$ incident to $b'_i$ ($|S_i| = r_i \in \{3, 4\}$, as edges sharing $b'_i$ conflict in $H''$), and let $M_i \subseteq \{0, \dots, 11\} \setminus S_i$ be the set of colors in $\{0, \dots, 11\}$ absent from all $H''$-edges conflicting with $f_i$ in $H$. How many $H''$-edges conflict with $f_i = x_i b'_i$? At $x_i$, $N_H(x_i) = \{b, b'_i\}$ contributes only the $r_i$ edges of $H''$ at $b'_i$. At $b'_i$, the $m_i$ neighbors in $N_H(b) \cap N_H(b'_i)$ lie outside $H''$; each of the $r_i$ neighbors $y \in N_{H''}(b'_i)$ satisfies $d_H(y) \le 7 - d_i$: when $d_i = 5$, $d_H(y) = 2$ ($1$ edge in $H''$ beyond $y b'_i$), giving at most $r_i + r_i$ colored $H''$-edges ($6$ when $r_i = 3$, $8$ when $r_i = 4$); when $(d_i, m_i, r_i) = (4, 1, 3)$, $d_H(y) \le 3$ ($\le 2$ edges beyond $y b'_i$), giving at most $3 + 6 = 9$ colored $H''$-edges. Thus
-\begin{align*}
-  (d_i, m_i, r_i) = (5, 2, 3) &\implies |S_i| = 3,\quad |M_i| \ge 6,\\
-  m_i = 1 &\implies |S_i| = r_i \in \{3, 4\},\quad |M_i| \ge r_i \in \{3, 4\}.
-\end{align*}
-Moreover, two edges $f_i, f_j$ ($i \ne j$) conflict in $H$ if and only if $b'_i = b'_j$: both $x_i, x_j \in A$ have $N_H(x_i) = \{b, b'_i\}$, so no edge of $H$ joins $x_i$ to $x_j$, and an edge joins $x_i$ to $b'_j$ only if $b'_j = b'_i$. Meanwhile, every $e_i$ conflicts with all $9$ other edges of $\{e_1, \dots, e_5, f_1, \dots, f_5\}$ (via $b$) and among $E(H'')$ conflicts \emph{only} with the $r_i$ edges at $b'_i$ (colors $S_i$). Hence it suffices to choose $c(f_i) \in M_i$ with $c(f_i) \ne c(f_j)$ whenever $b'_i = b'_j$ so that the palette $P := \{0, \dots, 11\} \setminus \{c(f_1), \dots, c(f_5)\}$ admits a system of distinct representatives (SDR) from $L_i := P \setminus S_i$ ($1 \le i \le 5$). Partitioning $\{1, \dots, 5\}$ by $b'_i$ gives multiplicities $[2, 2, 1]$, $[2, 1, 1, 1]$, or $[1, 1, 1, 1, 1]$:
+If some fiber has $m_{i_0} \ge 3$, then $r_i \le 5 - m_i$ gives $|M_i| \ge m_i$ for all $i$ and $|S_{i_0}| \le r_{i_0} \le 2$; any fiber-injective choice $c(f_i) \in M_i$ has $|C_f| \le 4$ ($|P| \ge 8$), $|L_{i_0}| \ge 6$ on the $\ge 3$ indices of $b'_{i_0}$'s fiber, and $|L_j| \ge 8 - 4 = 4$ elsewhere, satisfying Hall. Assume now $m_i \in \{1, 2\}$ for all $i$; checking $r_i \in \{0, 1, 2, 3, 4\}$ with $r_i + m_i \le 5$ gives $|S_i| \le 3$ and $|M_i| \ge 6$ whenever $m_i = 2$, and $|S_i| \le 4$ and $|M_i| \ge \max(3, r_i)$ whenever $m_i = 1$ (attained on the equality boundary $(d_i, m_i, r_i) \in \{(4, 1, 3), (5, 1, 4), (5, 2, 3)\}$ when $\mathrm{cf}_H(e_i) = 9 + r_i \ge 12$). Partitioning $\{1, \dots, 5\}$ by $b'_i$ gives multiplicities $[2, 2, 1]$, $[2, 1, 1, 1]$, or $[1, 1, 1, 1, 1]$:
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
-  \item \emph{Case $[2, 2, 1]$ (say $\{1, 2\}, \{3, 4\}, \{5\}$):} Here $|M_1| = |M_2| \ge 6$, $|M_3| = |M_4| \ge 6$, $|S_1| = |S_3| = 3$, $|S_5| \le 4$. Pick $c(f_5) \in M_5$. Because $|M_1|, |M_3| \ge 6$ inside $\{0, \dots, 11\}$: if $|M_1 \cap M_3| \ge 2$, choose distinct $c_a, c_b \in M_1 \cap M_3$ for $\{f_1, f_2\}$ and $\{f_3, f_4\}$, giving $|C_f| \le 3$; if $|M_1 \cap M_3| = 1$ (say $c_a \in M_1 \cap M_3$), set $c(f_1) = c(f_3) = c_a$ and reuse $c(f_5)$ on $f_2$ or $f_4$ when $c(f_5) \in (M_1 \cup M_3) \setminus \{c_a\}$, giving $|C_f| = 3$ when $c(f_5) \in M_1 \cup M_3$ and $|C_f| = 4$ when $c(f_5) \notin M_1 \cup M_3$; if $M_1 \cap M_3 = \emptyset$ (possible only when $|M_1| = |M_3| = 6$ partition $\{0, \dots, 11\}$), then $c(f_5) \in M_1 \cup M_3$, and reusing $c(f_5)$ among $\{f_1, f_2, f_3, f_4\}$ gives $|C_f| = 4$. Whenever $|C_f| \le 3$, $|P| \ge 9$ gives $|L_i| \ge 9 - 4 = 5$; whenever $|C_f| = 4$, $|P| = 8$ gives $|L_1| = |L_2| \ge 5$, $|L_3| = |L_4| \ge 5$, and $|L_5| \ge 4$, satisfying Hall.
-  \item \emph{Case $[2, 1, 1, 1]$ (say $\{1, 2\}, \{3\}, \{4\}, \{5\}$):} Here $|M_1| \ge 6$ and $|S_1| = 3$. If $M_1$ meets $M_3 \cup M_4 \cup M_5$ (say $c_a \in M_1 \cap M_3$), set $c(f_1) = c(f_3) = c_a$, choose $c(f_2) \in M_1 \setminus \{c_a\}$ hitting $M_4 \cup M_5$ if possible, and greedily reuse colors on $f_4, f_5$: if $|C_f| \le 3$, $|P| \ge 9$ gives $|L_i| \ge 5$; if $|C_f| = 4$, $|P| = 8$ gives $|L_1| = |L_2| \ge 5$ and $|L_i| \ge 4$ ($i \ge 3$), so Hall holds ($|L_I| \ge 4$ for $|I| \le 4$ and $|L_1| \ge 5$ for $|I| = 5$). If $M_1$ is disjoint from $M_3 \cup M_4 \cup M_5$, then $M_3, M_4, M_5 \subseteq \{0, \dots, 11\} \setminus M_1$ lie in a set of size $\le 6$; since $|M_3| + |M_4| + |M_5| \ge 9 > 6$, two singletons share a color $c_{ab}$, giving $|C_f| \le 4$ and the same Hall margin.
-  \item \emph{Case $[1, 1, 1, 1, 1]$:} Greedily pick a color hitting the largest number of remaining palettes $M_i$. Since $|M_i| \ge 3$ and $\sum_{i=1}^5 |M_i| \ge 15 > 12$, at least two share a color, so $|C_f| \le 4$ and $|P| \ge 8$. If $|C_f| \le 3$, $|P| \ge 9$ gives $|L_i| \ge 5$. If $|C_f| = 4$ ($|P| = 8$), $|L_i| = |P \setminus S_i| \ge 8 - |S_i| \ge 4$, which satisfies Hall for every subset $I \subseteq \{1, \dots, 5\}$ of size $|I| \le 4$; for $|I| = 5$, $|\bigcup_{i=1}^5 (P \setminus S_i)| = |P \setminus \bigcap_{i=1}^5 S_i| < 5$ can occur \emph{only} when $|P| = 8$ and $S_1 = \dots = S_5 = S^*$ with $|S^*| = 4$ and $S^* \subseteq P$. In that subcase, however, $|S_i| = 4$ implies $r_i = 4$ and $|M_i| \ge 4$ inside the $8$-element set $\{0, \dots, 11\} \setminus S^*$ for all $i = 1, \dots, 5$; by pigeonhole, $\sum_{i=1}^5 |M_i| \ge 20$ over $8$ colors forces some color $c^*$ to lie in at least $\lceil 20 / 8 \rceil = 3$ palettes $M_i$, so greedy hitting uses $|C_f| \le 3$ colors ($|P| \ge 9$, $|P \setminus S^*| \ge 5$) after all!
+  \item \emph{Case $[2, 2, 1]$ (say $\{1, 2\}, \{3, 4\}, \{5\}$):} Here $|M_1| = |M_2| \ge 6$, $|M_3| = |M_4| \ge 6$, $|S_1|, |S_3| \le 3$, $|S_5| \le 4$. Pick $c(f_5) \in M_5$. Because $|M_1|, |M_3| \ge 6$ inside $\{0, \dots, 11\}$: if $|M_1 \cap M_3| \ge 2$, choose distinct $c_a, c_b \in M_1 \cap M_3$ for $\{f_1, f_2\}$ and $\{f_3, f_4\}$, giving $|C_f| \le 3$; if $|M_1 \cap M_3| = 1$ (say $c_a \in M_1 \cap M_3$), set $c(f_1) = c(f_3) = c_a$ and reuse $c(f_5)$ when $c(f_5) \in (M_1 \cup M_3) \setminus \{c_a\}$, giving $|C_f| = 3$ when $c(f_5) \in M_1 \cup M_3$ and $|C_f| = 4$ when $c(f_5) \notin M_1 \cup M_3$; if $M_1 \cap M_3 = \emptyset$ (possible only when $|M_1| = |M_3| = 6$ partition $\{0, \dots, 11\}$), then $c(f_5) \in M_1 \cup M_3$, and reusing $c(f_5)$ gives $|C_f| = 4$. Whenever $|C_f| \le 3$, $|P| \ge 9$ gives $|L_i| \ge 5$; whenever $|C_f| = 4$, $|P| = 8$ gives $|L_1| = |L_2| \ge 5$, $|L_3| = |L_4| \ge 5$, and $|L_5| \ge 4$, satisfying Hall.
+  \item \emph{Case $[2, 1, 1, 1]$ (say $\{1, 2\}, \{3\}, \{4\}, \{5\}$):} Here $|M_1| \ge 6$ and $|S_1| \le 3$. If $M_1$ meets $M_3 \cup M_4 \cup M_5$ (say $c_a \in M_1 \cap M_3$), set $c(f_1) = c(f_3) = c_a$, choose $c(f_2) \in M_1 \setminus \{c_a\}$ hitting $M_4 \cup M_5$ if possible, and greedily reuse colors on $f_4, f_5$: $|C_f| \le 4$ gives $|P| \ge 8$, $|L_1| = |L_2| \ge 5$, and $|L_i| \ge 4$ ($i \ge 3$), satisfying Hall. If $M_1$ is disjoint from $M_3 \cup M_4 \cup M_5$, then $M_3, M_4, M_5 \subseteq \{0, \dots, 11\} \setminus M_1$ lie in a set of size $\le 6$; since $|M_3| + |M_4| + |M_5| \ge 9 > 6$, two singletons share a color, giving $|C_f| \le 4$ and the same Hall margin.
+  \item \emph{Case $[1, 1, 1, 1, 1]$:} Greedily pick a color hitting the largest number of remaining palettes $M_i$. Since $|M_i| \ge 3$ and $\sum_{i=1}^5 |M_i| \ge 15 > 12$, at least two share a color, so $|C_f| \le 4$ and $|P| \ge 8$. If $|C_f| \le 3$, $|P| \ge 9$ gives $|L_i| \ge 5$. If $|C_f| = 4$ ($|P| = 8$), $|L_i| = |P \setminus S_i| \ge 4$ satisfies Hall for all $|I| \le 4$; for $|I| = 5$, $|\bigcup_{i=1}^5 (P \setminus S_i)| = |P \setminus \bigcap_{i=1}^5 S_i| < 5$ can occur \emph{only} when $|P| = 8$ and $S_1 = \dots = S_5 = S^*$ with $|S^*| = 4$. In that subcase, $|S_i| = 4$ forces $r_i = 4$ and $|M_i| \ge 4$ inside the $8$-color set $\{0, \dots, 11\} \setminus S^*$, so $\sum_{i=1}^5 |M_i| \ge 20$ over $8$ colors forces some color $c^*$ to hit at least $\lceil 20 / 8 \rceil = 3$ palettes $M_i$, giving $|C_f| \le 3$ ($|P| \ge 9$, $|P \setminus S^*| \ge 5$) after all.
 \end{enumerate}
-In every case, Hall's condition holds on $(L_1, \dots, L_5)$, completing the strong $12$-coloring of $H$.
+In every case Hall's condition holds on $(L_1, \dots, L_5)$, completing the strong $12$-coloring of $H$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:core7}]
-Assume the core hypothesis \texttt{h\_core}. Translate $G$ directly to an isomorphic graph $G_0$ on $W_0 := \texttt{Fin (Fintype.card V)}$ in \texttt{Type 0} via \texttt{Fintype.equivFin V}, and proceed by strong induction on $|E(H)|$ over bipartite graphs $H$ on $W_0$ with $\theta(H) \le 7$ (\texttt{strong\_\allowbreak colorable\_\allowbreak 12\_\allowbreak of\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak seven\_\allowbreak core\_\allowbreak proof} in \texttt{StrongEdge/\allowbreak StarLeavesT1.lean} inducts on \texttt{\#H.edgeFinset} without splitting into connected components, peeling degree-$1$ vertices via \texttt{reduce\_leaf} on \texttt{restrictOut H \{x\}} and degree-$5$ stars via \texttt{reduce\_\allowbreak star\_\allowbreak deg\_\allowbreak two} and \texttt{comb\_\allowbreak star\_\allowbreak ext\_\allowbreak deg5} on \texttt{restrictOut H (insert b (H.neighborFinset b))}). Mathematically, if $\mathrm{cf}_H(e) < 12$ for some $e \in E(H)$, delete $e$ and extend greedily by the induction hypothesis; otherwise $\mathrm{cf}_H(e) \ge 12$ for all $e \in E(H)$ and Lemma~\ref{lem:leaf-deg2}(i) at $\theta_0 = 7$ ($K = 12$) ensures $2 \le d_H(w) \le 5$ for every non-isolated vertex $w \in W_0$. If some $b \in W_0$ has $d_H(b) = 5$, deleting $\{b\} \cup N_H(b)$ yields a bipartite graph $H''$ on $W_0$ with $\theta(H'') \le 7$ and $|E(H'')| < |E(H)|$, and Lemma~\ref{lem:t1} lifts the inductive $12$-coloring of $H''$ to $H$. Otherwise $d_H(w) \in \{0, 2, 3, 4\}$ for all $w \in W_0$: if $S_{\mathrm{pos}} := \{w \in W_0 : d_H(w) > 0\}$ is empty then $E(H) = \emptyset$; if $S_{\mathrm{pos}}$ is nonempty then the induced subgraph $H[S_{\mathrm{pos}}]$ satisfies $2 \le d_{H[S_{\mathrm{pos}}]}(w) \le 4$ and $\theta(H[S_{\mathrm{pos}}]) \le 7$, so \texttt{h\_core} colors $H[S_{\mathrm{pos}}]$ and pulls back to $H$ and $G$.
+Assume \texttt{h\_core}. Translate $G$ directly to an isomorphic graph $G_0$ on $W_0 := \texttt{Fin (Fintype.\allowbreak card V)}$ in \texttt{Type 0} via \texttt{Fintype.\allowbreak equivFin V}, and induct strongly on $m = |E(H)|$ over bipartite graphs $H$ on $W_0$ with $\theta(H) \le 7$ (\texttt{strong\_\allowbreak colorable\_\allowbreak 12\_\allowbreak of\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak seven\_\allowbreak core\_\allowbreak proof} in \texttt{StrongEdge/\allowbreak StarLeavesT1.lean}, without connected-component splitting or single-edge internal deletion). If some $x \in W_0$ has $d_H(x) = 1$, \texttt{reduce\_\allowbreak leaf} on \texttt{restrictOut H \{x\}} extends the inductive $12$-coloring to $H$ since $(d - 1)(7 - d) \le 9 < 12$ for $1 \le d \le 6$. Otherwise no vertex of $H$ has degree $1$, so every edge joins vertices of degree in $[2, 5]$. If some $b \in W_0$ has $d_H(b) \ge 5$, then $d_H(b) = 5$ and every $x \in N_H(b)$ has $d_H(x) = 2$; deleting $U := \{b\} \cup N_H(b)$ via $H'' := \texttt{restrictOut H U}$ strictly decreases $|E(H)|$ while preserving $\theta(H'') \le 7$, and Lemma~\ref{lem:t1} lifts the inductive $12$-coloring of $H''$ to $H$. Otherwise $d_H(w) \in \{0, 2, 3, 4\}$ for all $w \in W_0$: if $S_{\mathrm{pos}} := \{w \in W_0 : d_H(w) > 0\}$ is empty then $E(H) = \emptyset$; if $S_{\mathrm{pos}}$ is nonempty then $H[S_{\mathrm{pos}}]$ satisfies $2 \le d_{H[S_{\mathrm{pos}}]}(w) \le 4$ and $\theta(H[S_{\mathrm{pos}}]) \le 7$, so \texttt{h\_core} colors $H[S_{\mathrm{pos}}]$ and pulls back to $H$ and $G$.
 \end{proof}
 
 \begin{figure}[htbp]
@@ -332,9 +338,9 @@ Assume the core hypothesis \texttt{h\_core}. Translate $G$ directly to an isomor
   eedge/.style={draw=blue!70!black, very thick}]
 
   \draw[rounded corners=5pt, draw=black!30, fill=gray!5] (5.05,0.2) rectangle (9.95,4.75);
-  \node[font=\footnotesize\bfseries, text=black!75] at (7.50,4.42) {Core $H'' = G - (\{b\} \cup N(b))$};
+  \node[font=\footnotesize\bfseries, text=black!75] at (7.50,4.42) {Induced $H'' = H - (\{b\} \cup N(b))$};
 
-  \node[bvert, label=left:{$b$ ($d_G = 5$)}] (b) at (1.15,2.4) {};
+  \node[bvert, label=left:{$b$ ($d_H = 5$)}] (b) at (1.15,2.4) {};
 
   \node[avert, label=above:{$x_1$}] (x1) at (3.20,4.1) {};
   \node[avert, label=above:{$x_2$}] (x2) at (3.20,3.25) {};
@@ -343,7 +349,7 @@ Assume the core hypothesis \texttt{h\_core}. Translate $G$ directly to an isomor
   \node[avert, label=below:{$x_5$}] (x5) at (3.20,0.7) {};
 
   \node[bvert] (bp12) at (5.55,3.68) {};
-  \node[anchor=west, font=\scriptsize] at (5.80,3.68) {$b'_1 = b'_2$ ($S_1, |M_1| \ge 6$)};
+  \node[anchor=west, font=\scriptsize] at (5.80,3.68) {$b'_1 = b'_2$ ($|S_1| \le 3, |M_1| \ge 6$)};
   \node[bvert] (bp3) at (5.55,2.55) {};
   \node[anchor=west, font=\scriptsize] at (5.80,2.55) {$b'_3$ ($|S_3| \le 4, |M_3| \ge 3$)};
   \node[bvert] (bp4) at (5.55,1.65) {};
@@ -368,78 +374,88 @@ Assume the core hypothesis \texttt{h\_core}. Translate $G$ directly to an isomor
   \node[anchor=north west, font=\footnotesize\bfseries, text=blue!55!black] at (10.55,4.52) {Witness $\mathrm{Subdiv}(K_6)$ at $\theta = 7, K = 12$};
   \node[anchor=north west, font=\scriptsize, text width=5.65cm] at (10.55,3.98) {
     $\bullet$ $|A| = 15$ ($d = 2$), $|B| = 6$ ($d = 5$), $|E| = 30$.\\[3pt]
-    $\bullet$ Every edge has $\mathrm{cf}(e) = 13 > 12$: single-edge deletion is blocked globally.\\[3pt]
+    $\bullet$ Every edge has $\mathrm{cf}(e) = 13 > 12$: low-conflict deletion stalls globally.\\[3pt]
     $\bullet$ Deleting $\{b\} \cup N(b)$ ($6$ vertices, $10$ edges) leaves $H'' = \mathrm{Subdiv}(K_5)$ ($\Delta_A = 2, \Delta_B = 4$), strongly $8$-colored by Lemma~\ref{lem:nak1swap}.\\[3pt]
     $\bullet$ Profile $[1,1,1,1,1]$ has $|S_i| = 4, |M_i| \ge 4$; pigeonhole + Hall SDR lifts to $12$ colors.
   };
 \end{tikzpicture}}
-\caption{Degree-$5$ star-with-leaves reduction at $\theta(G) \le 7$ (Lemma~\ref{lem:t1} and Theorem~\ref{thm:core7}). Colors $c(f_i) \in M_i$ are chosen initially with $|C_f| \le 4$ (and $|C_f| \le 3$ when all $S_i$ coincide of size $4$), leaving an SDR for $e_1, \dots, e_5$ in $\{0, \dots, 11\} \setminus (C_f \cup S_i)$.}\label{fig:starleaves}
+\caption{Degree-$5$ star-with-leaves reduction at $\theta(H) \le 7$ (Lemma~\ref{lem:t1} and Theorem~\ref{thm:core7}). Colors $c(f_i) \in M_i$ are chosen with $|C_f| \le 4$ (and $|C_f| \le 3$ when all $S_i$ coincide of size $4$), leaving an SDR for $e_1, \dots, e_5$ in $\{0, \dots, 11\} \setminus (C_f \cup S_i)$.}\label{fig:starleaves}
 \end{figure}
 
-An analogous $4$-leaf calculation closes $\theta(G) = 6$ ($K = 9$) without invoking~\cite{NN15}.
+For general bipartite graphs with $\theta(G) \le 6$, $\chi'_s(G) \le 9$ is established by Keaitsuda Nakprasit and Kittikorn Nakprasit~\cite{NN15}. Under $\Delta_A(G) \le 3$, a self-contained $4$-leaf star reduction closes $\theta(G) \le 6$ directly in Lean~4 without assuming~\cite{NN15}.
 
-\begin{lemma}[Degree-$4$ star-with-leaves reduction at $\theta = 6$; side-bounded $\Delta_A \le 3$ case in \texttt{StrongEdge/\allowbreak StarLeavesT1.lean}]\label{lem:theta6}
-Every finite simple bipartite graph $G$ with $\theta(G) \le 6$ satisfies $\chi'_s(G) \le 9$.
+\begin{lemma}[Side-bounded degree-$4$ star reduction at $\theta \le 6$; \texttt{StrongEdge/\allowbreak StarLeavesT1.lean}]\label{lem:theta6}
+Every finite simple bipartite graph $G$ admitting a bipartition $(A, B)$ with $\Delta_A(G) \le 3$ and $\theta(G) \le 6$ satisfies $\chi'_s(G) \le 9$.
 \end{lemma}
 
 \begin{proof}
-In a fewest-vertex-plus-edge counterexample $H$ for $K = 9$, Lemma~\ref{lem:leaf-deg2}(i) gives $2 \le d_H(w) \le 4$ and $\mathrm{cf}_H(e) \ge 9$. If some $b$ has $d_H(b) = 4$, its neighbors $x_1, \dots, x_4$ have $d_H(x_i) = 2$ and $\mathrm{cf}_H(x_i b) = 7 + r_i \ge 9 \implies r_i \ge 2$, forcing $(d_i, m_i, r_i) \in \{(3, 1, 2), (4, 1, 3), (4, 2, 2)\}$, so $|M_i| \ge 5$ when $m_i = 2$ ($|S_i| = 2$) and $|M_i| \ge 3$ when $m_i = 1$ ($|S_i| \in \{2, 3\}$). On $H'' = H - (\{b\} \cup N_H(b))$, multiplicities $[2, 2]$ and $[2, 1, 1]$ satisfy $|C_f| \le 3$ ($|P| \ge 6$, $|L_1| = |L_2| \ge 4$), while $[1, 1, 1, 1]$ has $|C_f| \le 3$ ($|L_i| \ge 3$) unless $S_1 = \dots = S_4 = S^*$ with $|S^*| = 3$; in that subcase $M_1, \dots, M_4$ are four $3$-subsets of the $6$-color set $\{0, \dots, 8\} \setminus S^*$, and since no $6$-element set contains four pairwise disjoint $3$-subsets (if $M_1 \cap M_2 = \emptyset$, they partition the $6$ colors, so picking $c_1 \in M_1 \cap M_3$ and $c_2$ from $M_4$'s half covers all four with $\{c_1, c_2\}$), two colors cover $f_1, \dots, f_4$ ($|C_f| \le 2$, $|P \setminus S^*| \ge 4$), giving an SDR for $e_1, \dots, e_4$. Thus $\Delta(H) \le 3$, and Lemma~\ref{lem:bsing34}(ii) at $q = 3$ gives $\chi'_s(H) \le 3 \cdot 3 = 9$, a contradiction.
+We induct strongly on $|E(H)|$ via the helper \texttt{strong\_\allowbreak colorable\_\allowbreak 9\_\allowbreak of\_\allowbreak side\_\allowbreak three\_\allowbreak and\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak six} in \texttt{StrongEdge/\allowbreak StarLeavesT1.lean} (whose $(3, 3)$ $9$-coloring premise is discharged in \texttt{Solution.lean} by Lemma~\ref{lem:bsing34}(ii) at $q = 3$): peel degree-$1$ vertices via \texttt{reduce\_\allowbreak leaf} ($\le (d - 1)(6 - d) \le 6 < 9$). When no degree-$1$ vertex remains, $\Delta_B(H) \le 4$. If $\Delta_B(H) \le 3$, the $(3, 3)$ premise colors $H$ in $9$ colors. Otherwise some $b \in B$ has $d_H(b) = 4$ with $N_H(b) = \{x_1, \dots, x_4\} \subseteq A$ of degree $2$; deleting $U = \{b\} \cup N_H(b)$ via $H'' = \texttt{restrictOut H U}$ gives $r_i + m_i \le 4$, $|S_i| \le r_i \le 3$, and $|M_i| \ge 9 - r_i(6 - r_i - m_i)$ (\texttt{comb\_\allowbreak star\_\allowbreak ext\_\allowbreak deg4}):
+\begin{itemize}[leftmargin=2em]
+  \item If some fiber has $m_{i_0} \ge 3$, $|M_i| \ge m_i$ and $|S_{i_0}| \le 1$ give $|C_f| \le 4$ ($|P| \ge 5$), $|L_{i_0}| \ge 4$ on $\ge 3$ indices, and $|L_j| \ge 2$ elsewhere, satisfying Hall.
+  \item Otherwise $m_i \in \{1, 2\}$ and $2m_i + 1 \le |M_i|$. If $|S_{i_1} \cap S_{i_2}| \le 2$ for some pair $(i_1, i_2)$, summing $|M_r| \ge 2m_r + 1$ across fiber representatives exceeds $9$, so two fibers share a color, giving $|C_f| \le 3$ ($|P| \ge 6$), $|L_i| \ge 3$, and $|L_{i_1} \cup L_{i_2}| = |P \setminus (S_{i_1} \cap S_{i_2})| \ge 4$, satisfying Hall.
+  \item Otherwise $|S_{i_1} \cap S_{i_2}| \ge 3$ for all $i_1, i_2$, forcing $S_1 = \dots = S_4 = S^*$ with $|S^*| = 3$, $m_i = 1$, $r_i = 3$, and $M_i \subseteq U_6 := \{0, \dots, 8\} \setminus S^*$ ($|U_6| = 6$, $|M_i| \ge 3$). Shrinking each $M_i$ to a $3$-subset $M'_i \subseteq M_i \subseteq U_6$ (\texttt{exists\_two\_transversal\_of\_card\_le\_six}), $\sum_{i=1}^4 |M'_i| = 12 > 6$ yields a color $c_1 \in U_6$ hitting at least two $M'_i$: if $c_1$ misses at most one $M'_j$, pick any $c_2 \in M'_j$; if $c_1$ misses two sets $M'_a, M'_b$, then $M'_a, M'_b \subseteq U_6 \setminus \{c_1\}$ are two $3$-subsets of a $5$-element set ($3 + 3 = 6 > 5$), so some $c_2 \in M'_a \cap M'_b$ hits both. Thus $\{c_1, c_2\}$ covers all four sets ($|C_f| \le 2$, $|P \setminus S^*| \ge 7 - 3 = 4$), giving an SDR for $e_1, \dots, e_4$.\qedhere
+\end{itemize}
 \end{proof}
 
-\subsection{Boundary-free component closure at \texorpdfstring{$\theta(G) = 8$}{theta(G) = 8} and assembly of \texorpdfstring{Theorem~\ref{thm:le3}}{Theorem 1.2}}\label{subsec:t2}
+\subsection{Clopen and bridge-recoloring closure at \texorpdfstring{$\theta(G) = 8$}{theta(G) = 8} and assembly of \texorpdfstring{Theorem~\ref{thm:le3}}{Theorem 1.2}}\label{subsec:t2}
 
-\begin{lemma}[Degree-$6$ closure at $\theta = 8$; \texttt{StrongEdge/\allowbreak ConnectednessT2.lean}]\label{lem:t2}
-Let $H$ be a connected bipartite graph with parts $(A, B)$ satisfying $\Delta_A(H) \le 3$, $\theta(H) \le 8$, $d_H(w) \ge 2$ for all $w \in V(H)$, and $\mathrm{cf}_H(e) \ge 16$ for all $e \in E(H)$. If $B_6 := \{b \in B : d_H(b) = 6\}$ is nonempty, then $\Delta_A(H) = 2$ and $\chi'_s(H) \le 12 \le 16$.
+In \texttt{StrongEdge/\allowbreak ConnectednessT2.lean}, we establish both the standalone connected $B_6$-closure lemma (\texttt{hasSideBounded\_\allowbreak two\_\allowbreak of\_\allowbreak connected\_\allowbreak degree\_\allowbreak six\_\allowbreak closed}) and the unconditional edge-count clopen and bridge-recoloring induction invoked by \texttt{Solution.lean} (\texttt{strong\_\allowbreak colorable\_\allowbreak 16\_\allowbreak of\_\allowbreak side\_\allowbreak three\_\allowbreak and\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak eight}).
+
+\begin{lemma}[Connected $B_6$-closure and $\theta \le 8$ closure; \texttt{StrongEdge/\allowbreak ConnectednessT2.lean}]\label{lem:t2}
+Let $H$ be a finite simple bipartite graph with parts $(A, B)$ satisfying $\Delta_A(H) \le 3$ and $\theta(H) \le 8$. Write $B_6 := \{b \in B : d_H(b) = 6\}$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item If $H$ is connected, $B_6 \ne \emptyset$, and $N_H(N_H(B_6)) \subseteq B_6$ (in particular, whenever $d_H(w) \ge 2$ and $\mathrm{cf}_H(e) \ge 16$ for all $e \in E(H)$), then $V(H) = B_6 \cup N_H(B_6)$, $\Delta_A(H) \le 2$, and $\chi'_s(H) \le 12 \le 16$.
+  \item Without connectedness or conflict-floor hypotheses, every $H$ with $\Delta_A(H) \le 3$ and $\theta(H) \le 8$ satisfies $\chi'_s(H) \le 16$.
+\end{enumerate}
 \end{lemma}
 
 \begin{proof}
-By Lemma~\ref{lem:leaf-deg2}(i), $\Delta_B(H) \le 8 - 2 = 6$. Take any $b \in B_6$ and any $x \in N_H(b) \subseteq A$. Because $\theta(H) \le 8$ and $d_H(w) \ge 2$, every neighbor $y \in N_H(b)$ satisfies $d_H(y) = 2$, so $\sum_{y \in N_H(b)} d_H(y) = 12$. Writing $N_H(x) = \{b, b'\}$, Lemma~\ref{lem:leaf-deg2}(ii) yields
-\[
-  16 \le \mathrm{cf}_H(xb) = 12 + d_H(b') - |N_H(b) \cap N_H(b')| - 1 \le 10 + d_H(b'),
-\]
-forcing $d_H(b') = 6$, i.e., $b' \in B_6$. Thus every neighbor of $B_6$ lies in $A_2 := \{x \in A : d_H(x) = 2\}$, and every neighbor of $N_H(B_6)$ lies back in $B_6$. Consequently $S := B_6 \cup N_H(B_6)$ is nonempty and closed under adjacency in $H$. Since $H$ is connected, $V(H) = S$, whence $A = N_H(B_6) \subseteq A_2$ and $\Delta_A(H) = 2$. Applying Lemma~\ref{lem:nak1swap} with $q = 6$ gives $\chi'_s(H) \le 2 \cdot 6 = 12 \le 16$.
+For~(i), every $b \in B_6$ and $x \in N_H(b)$ satisfy $d_H(x) \le 8 - 6 = 2$; under $N_H(N_H(B_6)) \subseteq B_6$ (which follows under $d_H(w) \ge 2$ and $\mathrm{cf}_H \ge 16$ from $16 \le \mathrm{cf}_H(xb) \le 10 + d_H(b') \implies d_H(b') = 6$), $S := B_6 \cup N_H(B_6)$ is nonempty and closed under adjacency, so connectedness gives $V(H) = S$, $\Delta_A(H) \le 2$, and $\chi'_s(H) \le 12$ by Lemma~\ref{lem:nak1swap}.
+
+For~(ii) (\texttt{strong\_\allowbreak colorable\_\allowbreak 16\_\allowbreak of\_\allowbreak side\_\allowbreak three\_\allowbreak and\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak eight}, taking the $(3, 5)$ $15$-coloring premise discharged by Lemma~\ref{lem:bsing34}(ii) at $q = 5$), induct strongly on $|E(H)|$: peel degree-$1$ vertices via \texttt{H.deleteIncidenceSet x} (Lemma~\ref{lem:leaf-deg2}(i)), leaving $d_H(w) \in \{0\} \cup [2, 6]$ and $d_H(x) = 2$ for all $x \in N_H(B_6)$. If $N_H(N_H(B_6)) \subseteq B_6$, then $S := B_6 \cup N_H(B_6)$ has no edges to $S^c := V(H) \setminus S$, partitioning $H$ into conflict-disjoint clopen subgraphs $H[S]$ ($\Delta_A \le 2$, colored in $\le 16$ colors by Theorem~\ref{thm:le2}) and $H[S^c]$ ($\Delta_B \le 5$, colored in $15 < 16$ colors). Otherwise, some $b \in B_6$ and $x_1 \in N_H(b)$ have $N_H(x_1) = \{b, b'_1\}$ with $d_H(b'_1) \le 5$. Form $H' := H.\texttt{deleteIncidenceSet}\;x_1$ (deleting both $x_1 b$ and $x_1 b'_1$) and take an inductive strong $16$-coloring $c_0$ of $H'$. Every $H'$-edge conflicting in $H$ with $x_1 b'_1$ outside $I_b := E_{H'}(b)$ ($|I_b| = 5$) meets $N_H(b'_1) \setminus \{x_1\}$ ($\le 4$ vertices of degree $\le 3$ in $H'$), numbering at most $4 \cdot 3 = 12 < 16$. Pick $\alpha \in \{0, \dots, 15\}$ absent from those $\le 12$ edges; if $\alpha = c_0(g_0)$ for some $g_0 = x_2 b \in I_b$, then $d_{H'}(b) = 5$, $d_{H'}(y) \le 2$ ($y \in N_{H'}(b)$), and $d_{H'}(b'_2) \le 6$ give $\mathrm{cf}_{H'}(g_0) \le 10 + 6 - 1 - 1 = 14$, leaving a color $\beta \notin \{\alpha\} \cup c_0(\mathrm{cf}_{H'}(g_0))$ ($\le 15 < 16$) to recolor $g_0 \mapsto \beta$ in $H'$. This frees $\alpha$ to color $x_1 b'_1$, after which $\mathrm{cf}_H(x_1 b) \le 12 + 5 - 1 - 1 = 15 < 16$ colors $x_1 b$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:le3}]
-Set $\theta_0 := \theta(G) \notin \{5, 9, 10, 11\}$ and $K := \lfloor \theta_0^2 / 4 \rfloor$. Remark~\ref{rem:edge-cases} handles $\theta_0 \le 4$, and Lemma~\ref{lem:theta6} handles $\theta_0 = 6$ ($K = 9$). For $\theta_0 \in \{7, 8\} \cup [12, \infty)$, proceed by strong induction on $|V(G)| + |E(G)|$: pass to a connected component $H$ without isolated vertices and assume $\mathrm{cf}_H(e) \ge K$ for all $e \in E(H)$, so $2 \le d_H(w) \le \theta_0 - 2$ by Lemma~\ref{lem:leaf-deg2}(i) and $\Delta_A(H) \le 3$:
-\begin{itemize}[leftmargin=2em]
-  \item \emph{$\theta_0 = 7$ ($K = 12$):} $\Delta_B(H) \le 5$. If some $b \in B$ has $d_H(b) = 5$, Lemma~\ref{lem:t1} reduces $H$ to $H - (\{b\} \cup N_H(b))$; otherwise $\Delta_B(H) \le 4$, and Lemma~\ref{lem:bsing34}(ii) gives $\chi'_s(H) \le 3 \cdot 4 = 12 = K$.
-  \item \emph{$\theta_0 = 8$ ($K = 16$):} $\Delta_B(H) \le 6$. If $B_6 \ne \emptyset$, Lemma~\ref{lem:t2} gives $\chi'_s(H) \le 12 \le 16$; otherwise $\Delta_B(H) \le 5$, and Lemma~\ref{lem:bsing34}(ii) gives $\chi'_s(H) \le 3 \cdot 5 = 15 < 16 = K$.
-  \item \emph{$\theta_0 \ge 12$ ($K = \lfloor \theta_0^2 / 4 \rfloor$):} Lemma~\ref{lem:leaf-deg2}(ii) eliminates all $b \in B$ of degree $\theta_0 - 2$, leaving $\Delta_B(H) \le \theta_0 - 3$. Lemma~\ref{lem:bsing34}(i) gives $\chi'_s(H) \le 4(\theta_0 - 3) \le \lfloor \theta_0^2 / 4 \rfloor = K$, since $\theta_0^2 - 16\theta_0 + 48 = (\theta_0 - 4)(\theta_0 - 12) \ge 0$ for $\theta_0 \ge 12$ (and $(\theta_0 - 4)(\theta_0 - 12) \ge 9 > 1$ for odd $\theta_0 \ge 13$).
+In \texttt{Solution.lean}, the theorem \texttt{adnan\_\allowbreak wang\_\allowbreak of\_\allowbreak min\_\allowbreak part\_\allowbreak maxDegree\_\allowbreak le\_\allowbreak three\_\allowbreak main} splits directly on the Ore-degree $\theta_0 := \theta(G)$ outside $\{5, 9, 10, 11\}$ (summarized in Table~\ref{tab:regimes}):
+\begin{itemize}[leftmargin=2em,before=\raggedright]
+  \item $\theta_0 \le 4$ ($K \in \{0, 1, 2, 4\}$) follows from Remark~\ref{rem:edge-cases}, and $\theta_0 = 6$ ($K = 9$) from Lemma~\ref{lem:theta6};
+  \item $\theta_0 = 7$ ($K = 12$) follows from the side-bounded specialization of Lemma~\ref{lem:t1} (the helper \texttt{strong\_\allowbreak colorable\_\allowbreak 12\_\allowbreak of\_\allowbreak side\_\allowbreak three\_\allowbreak and\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak seven}) paired with Lemma~\ref{lem:bsing34}(ii) at $q = 4$ ($3 \cdot 4 = 12$);
+  \item $\theta_0 = 8$ ($K = 16$) follows from Lemma~\ref{lem:t2}(ii), and $\theta_0 \ge 12$ from Lemma~\ref{lem:leaf-deg2}(iii) paired with Lemma~\ref{lem:bsing34}(i), since $4(\theta_0 - 3) \le \lfloor \theta_0^2 / 4 \rfloor$ via $(\theta_0 - 4)(\theta_0 - 12) \ge 0$.\qedhere
 \end{itemize}
-Table~\ref{tab:regimes} summarizes the complete dispatch across all Ore-degrees.
 \end{proof}
 
 \begin{table}[htbp]
 \centering
 \caption{Regime dispatch for $\Delta_A(G) \le 3$ against $K = \lfloor \theta^2 / 4 \rfloor$.}\label{tab:regimes}
 \footnotesize
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{4.0pt}
 \begin{tabular}{@{}cccl@{}}
 \toprule
-$\theta(G)$ & $K$ & Effective $\Delta_B$ & Proof route and status \\
+$\theta(G)$ & $K$ & Residual $\Delta_B$ & Proof route and status \\
 \midrule
-$0, 2, 3, 4$ & $0, 1, 2, 4$ & $\le \theta - 1$ & Greedy / Remark~\ref{rem:edge-cases} (\texttt{Foundations.lean}) \\
-$6$ & $9$ & $\le 3$ (Lemma~\ref{lem:theta6}) & $4$-leaf star peel + $3q$ ($3 \cdot 3 = 9$, \texttt{StarLeavesT1.lean}) \\
-$7$ & $12$ & $\le 4$ (Lemma~\ref{lem:t1}) & $5$-leaf star peel + $3q$ ($3 \cdot 4 = 12$, settles Tseng Q1(1)) \\
-$8$ & $16$ & $\le 5$ (or $\Delta_A = 2$ at $q = 6$) & Clopen $B_6$ closure + $3q$ ($3 \cdot 5 = 15$, settles Tseng Q1(1)) \\
-$\ge 12$ & $\lfloor \theta^2 / 4 \rfloor$ & $\le \theta - 3$ (Lemma~\ref{lem:leaf-deg2}(ii)) & Cycle-free $4q$ ($4(\theta - 3) \le K$, \texttt{BSingular3Delta.lean}) \\
-$5$; $9, 10, 11$ & $6$; $20, 25, 30$ & $\le 3$; $\le 6, 8, 9$ & Proved in~\cite{WL08,HYZ17,Tseng26}; outside \texttt{hth} in Theorem~\ref{thm:le3} \\
+$0$ & $0$ & $0$ & Edgeless graph $E(G) = \emptyset$ (\texttt{Foundations.lean}) \\
+$2, 3, 4$ & $1, 2, 4$ & $\le 2$ (leaf peel) & Leaf peel + $1$-swap $2q$ (\texttt{Foundations.lean}; cf.~\cite[Lem.~3.1]{AW26}) \\
+$6$ & $9$ & $\le 3$ (Lem.~\ref{lem:theta6}) & $4$-leaf star peel + $3q$ ($3 \cdot 3 = 9$, \texttt{StarLeavesT1.lean}) \\
+$7$ & $12$ & $\le 4$ (Lem.~\ref{lem:t1}) & $5$-leaf star peel + $3q$ ($3 \cdot 4 = 12$, settles Tseng Q1(1)) \\
+$8$ & $16$ & $\le 5$ (or $\Delta_A \le 2$) & Clopen $B_6$ split + $2$-edge bridge recolor + $3q$ (settles Tseng Q1(1)) \\
+$\ge 12$ & $\lfloor \theta^2 / 4 \rfloor$ & $\le \theta - 3$ (Lem.~\ref{lem:leaf-deg2}(iii)) & $2$-edge incidence peel + $(|A_1|,|A_2|)$ $4q$ (\texttt{BSingular3Delta.lean}) \\
+$5$; $10, 11$ & $6$; $25, 30$ & $\le 3$; $\le 8, 9$ & Proved in~\cite{WL08} and~\cite{Tseng26,HYZ17} (leaf peel + $3q$); outside \texttt{hth} \\
+$9$ & $20$ & $\le 6$ (Rem.~\ref{rem:theta9}) & $2$-edge + $1$-recolor repair (Rem.~\ref{rem:theta9}) + $3q$~\cite{HYZ17}; outside \texttt{hth} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Attainment of the bound and structural obstructions}\label{sec:attain}
+\section{Lower-bound attainment and a girth-\texorpdfstring{$6$}{6} core witness at \texorpdfstring{$\theta = 7$}{theta = 7}}\label{sec:attain}
 
 \begin{proof}[Proof of Theorem~\ref{thm:attain}]
-Given $\theta \ge 2$, partition $\mathrm{Fin}\;\theta = \{0, \dots, \theta - 1\}$ into $B := \{i : i < \lfloor \theta / 2 \rfloor\}$ of size $p := \lfloor \theta / 2 \rfloor \ge 1$ and $A := \{i : \lfloor \theta / 2 \rfloor \le i\}$ of size $q := \theta - p = \lceil \theta / 2 \rceil \ge 1$, and let $G_\theta \cong K_{p, q}$ join every $a \in A$ to every $b \in B$ (formalized in \texttt{StrongEdge/SharpnessAndCompanions.lean}). Then $G_\theta$ is bipartite, every $a \in A$ has $d_{G_\theta}(a) = p = \lfloor \theta / 2 \rfloor$, every $b \in B$ has $d_{G_\theta}(b) = q$, and $|E(G_\theta)| = pq = \lfloor \theta^2 / 4 \rfloor \ge 1$, so $\theta(G_\theta) = p + q = \theta$. For any two distinct edges $a_1 b_1 \ne a_2 b_2$, either $a_1 = a_2$, $b_1 = b_2$, or $G_\theta.\texttt{Adj}\;a_1\;b_2$ holds because $G_\theta$ is complete bipartite. Thus $E(G_\theta)$ is a clique of size $\lfloor \theta^2 / 4 \rfloor$ in $L(G_\theta)^2$; by pigeonhole, no map $E(G_\theta) \to \mathrm{Fin}\;k$ can be injective when $k < \lfloor \theta^2 / 4 \rfloor$.
+Given $\theta \ge 2$, partition $\mathrm{Fin}\;\theta = \{0, \dots, \theta - 1\}$ into $B := \{i : i < \lfloor \theta / 2 \rfloor\}$ of size $p := \lfloor \theta / 2 \rfloor \ge 1$ and $A := \{i : \lfloor \theta / 2 \rfloor \le i\}$ of size $q := \theta - p = \lceil \theta / 2 \rceil \ge 1$, and let $G_\theta := \texttt{balancedCompleteBipartite}\;\theta \cong K_{p, q}$ join every $a \in A$ to every $b \in B$ (\texttt{StrongEdge/SharpnessAndCompanions.lean}). Then $G_\theta$ is bipartite, $d_{G_\theta}(a) = p = \lfloor \theta / 2 \rfloor$ for all $a \in A$, $d_{G_\theta}(b) = q$ for all $b \in B$, $|E(G_\theta)| = pq = \lfloor \theta^2 / 4 \rfloor \ge 1$, and $\theta(G_\theta) = p + q = \theta$. Because $G_\theta$ is complete bipartite, any two distinct edges conflict, so $E(G_\theta)$ forms a clique of size $\lfloor \theta^2 / 4 \rfloor$ in $L(G_\theta)^2$; by pigeonhole (\texttt{Fintype.card\_le\_of\_injective}), no strong $k$-coloring exists for $k < \lfloor \theta^2 / 4 \rfloor$. (Conversely, assigning a distinct color in $\mathrm{Fin}\;|E(G_\theta)|$ to each edge via \texttt{strong\_colorable\_of\_card\_edgeFinset\_le} shows $\chi'_s(G_\theta) = \lfloor \theta^2 / 4 \rfloor$.)
 \end{proof}
 
-Notice that Theorem~\ref{thm:attain} simultaneously witnesses attainment of $\lfloor \theta^2 / 4 \rfloor$ for Theorem~\ref{thm:le2} up to $\theta = 5$ ($K_{2,3}$, $\chi'_s = 6$), for Theorem~\ref{thm:le3} up to $\theta = 7$ ($K_{3,4}$, $\chi'_s = 12$), and for Theorem~\ref{thm:core7} ($K_{3,4}$ core).
+Notice that $G_\theta$ witnesses exactness of $\lfloor \theta^2 / 4 \rfloor$ in Theorem~\ref{thm:le2} up to $\theta = 5$ ($K_{2,3}$, $\chi'_s = 6$), in Theorem~\ref{thm:le3} up to $\theta = 7$ ($K_{3,4}$, $\chi'_s = 12$), and in Theorem~\ref{thm:core7} ($K_{3,4}$ core).
 
-We next construct the explicit $36$-vertex core $G_{\mathrm{oct}}$ explaining why general bipartite graphs with $\theta(G) = 7$ cannot be closed solely by Theorem~\ref{thm:core7} and one-sided $B$-singular decomposition.
+We next construct an explicit $36$-vertex core $G_{\mathrm{oct}}$ illustrating that induced cores satisfying the premise \texttt{h\_core} of Theorem~\ref{thm:core7} survive low-conflict greedy deletion and lie outside the side-degree-$3$ regime.
 
-\begin{proposition}[Mixed $(4, 3) + (3, 4)$ girth-$6$ obstruction at $\theta = 7$]\label{prop:goct}
+\begin{proposition}[Mixed $(4, 3) + (3, 4)$ girth-$6$ core witness at $\theta = 7$]\label{prop:goct}
 There exists a connected simple bipartite graph $G_{\mathrm{oct}}$ with bipartition $(A, B)$ of sizes $|A| = |B| = 18$ and $|E(G_{\mathrm{oct}})| = 60$ satisfying:
 \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
   \item $\mathrm{girth}(G_{\mathrm{oct}}) = 6$, $3 \le d_{G_{\mathrm{oct}}}(w) \le 4$ for all $w \in V(G_{\mathrm{oct}})$, $\Delta_A = \Delta_B = 4$, and $\theta(G_{\mathrm{oct}}) = 7$ ($K = 12$);
@@ -450,55 +466,57 @@ There exists a connected simple bipartite graph $G_{\mathrm{oct}}$ with bipartit
 \begin{proof}
 Let $O = K_{2,2,2}$ be the $6$-vertex, $12$-edge $4$-regular octahedron graph. Its $1$-subdivision $\mathrm{Subdiv}(O)$ is bipartite of girth $6$ between the $6$ original vertices (degree $4$) and $12$ edge-midpoints (degree $2$). Take two vertex-disjoint copies $(A_1, B_1)$ and $(B_2, A_2)$ of $\mathrm{Subdiv}(O)$ with $|A_1| = |B_2| = 6$ and $|B_1| = |A_2| = 12$, set $A := A_1 \sqcup A_2$ and $B := B_1 \sqcup B_2$, and add a $12$-edge bijection matching each midpoint $b_1 \in B_1$ to the corresponding midpoint $a_2 \in A_2$ (Figure~\ref{fig:goct}).
 
-Every $a_1 \in A_1$ and $b_2 \in B_2$ has degree $4$, while every $b_1 \in B_1$ and $a_2 \in A_2$ has degree $2 + 1 = 3$; no edge joins $A_1$ to $B_2$, so every edge has degree sum $4 + 3 = 7$ ($48$ block edges) or $3 + 3 = 6$ ($12$ bridge edges), giving $\theta(G_{\mathrm{oct}}) = 7$. Any cycle confined to one block has length $\ge 6$, and any cycle crossing the matching uses at least two matching edges plus non-empty steps inside $(A_1, B_1)$ and $(A_2, B_2)$ of length $\ge 2$ each (since the matching is a bijection and $O$ is simple), giving length $\ge 1 + 2 + 1 + 2 = 6$; triangles in $O$ yield $6$-cycles, so $\mathrm{girth}(G_{\mathrm{oct}}) = 6$. In any bipartite graph of girth $\ge 6$, $|N(c) \cap N(b)| = 1$ for $c \in N(x) \setminus \{b\}$, so Lemma~\ref{lem:conflict} simplifies to $\mathrm{cf}(xb) = \sum_{y \in N(b)} d(y) + \sum_{c \in N(x) \setminus \{b\}} (d(c) - 1) - 1$:
+Every $a_1 \in A_1$ and $b_2 \in B_2$ has degree $4$, while every $b_1 \in B_1$ and $a_2 \in A_2$ has degree $2 + 1 = 3$; no edge joins $A_1$ to $B_2$, so every edge has endpoint degree sum $4 + 3 = 7$ ($48$ block edges) or $3 + 3 = 6$ ($12$ bridge edges), giving $\theta(G_{\mathrm{oct}}) = 7$. Any cycle confined to one block has length $\ge 6$, and any cycle crossing the matching uses at least two matching edges plus steps inside $(A_1, B_1)$ and $(A_2, B_2)$ of length $\ge 2$ each (since the matching is a bijection and $O$ is simple), giving length $\ge 1 + 2 + 1 + 2 = 6$; triangles in $O$ yield $6$-cycles, so $\mathrm{girth}(G_{\mathrm{oct}}) = 6$. In any bipartite graph of girth $\ge 6$, $|N(c) \cap N(b)| = 1$ for $c \in N(x) \setminus \{b\}$, so Lemma~\ref{lem:conflict} simplifies to $\mathrm{cf}(xb) = \sum_{y \in N(b)} d(y) + \sum_{c \in N(x) \setminus \{b\}} (d(c) - 1) - 1$:
 \begin{itemize}[leftmargin=2em]
   \item on a block edge $a_1 b_1$ ($d(a_1) = 4, d(b_1) = 3$), $N(b_1)$ has two vertices of $A_1$ (degree $4$) and one of $A_2$ (degree $3$), while $N(a_1) \setminus \{b_1\}$ has three vertices of $B_1$ (degree $3$), giving $\mathrm{cf}(a_1 b_1) = (4 + 4 + 3) + 3(3 - 1) - 1 = 16$ (and symmetrically $\mathrm{cf}(a_2 b_2) = 16$);
   \item on a bridge edge $a_2 b_1$ ($d(a_2) = d(b_1) = 3$), $N(b_1)$ has degrees $(4, 4, 3)$ and $N(a_2) \setminus \{b_1\}$ has two vertices of $B_2$ (degree $4$), giving $\mathrm{cf}(a_2 b_1) = (4 + 4 + 3) + 2(4 - 1) - 1 = 16$.\qedhere
 \end{itemize}
 \end{proof}
 
-Because both $A_4$ and $B_4$ are nonempty in $G_{\mathrm{oct}}$, any $B$-singular (or $A$-singular) decomposition requires $\Delta_B = 4$ (or $\Delta_A = 4$) subgraphs, leaving only $12 / 4 = 3$ colors per subgraph---insufficient on a degree-$4$ star in the opposite part and violating unicyclicity of $H_i$ on degree-$4$ vertices~\cite[Section~4]{HYZ17}. Table~\ref{tab:witnesses} collects the invariants of all key test graphs.
+Proposition~\ref{prop:goct} is not a counterexample to Conjecture~1.1 (a degree-$4$ star in $A_1$ can distribute its $4$ edges across multiple $B$-singular buckets, so $G_{\mathrm{oct}}$ itself admits a strong $12$-coloring); rather, because $\Delta_A(G_{\mathrm{oct}}) = \Delta_B(G_{\mathrm{oct}}) = 4$ and $\mathrm{cf}(e) = 16 > 12$ globally, $G_{\mathrm{oct}}$ shows that $[2, 4]$-degree cores resist low-conflict greedy and leaf/star reductions while lying outside Theorem~\ref{thm:le3} (where degree-$4$ vertices on the padded side prevent the general unicyclicity property of Lemma~\ref{lem:hyz-struct}(iii)~\cite[Section~4]{HYZ17}). Table~\ref{tab:witnesses} summarizes the finite test graphs.
 
 \begin{figure}[htbp]
 \centering
-\resizebox{0.96\textwidth}{!}{%
+\resizebox{0.97\textwidth}{!}{%
 \begin{tikzpicture}[every node/.style={font=\footnotesize}]
 
-  \draw[rounded corners=5pt, draw=black!75, thick, fill=gray!12] (0.3,1.1) rectangle (2.9,3.7);
-  \node[align=center] at (1.6,2.4) {\textbf{$A_1 \subset A$}\\[2pt]$6$ vertices\\$d_G(a_1) = 4$\\(octahedron $V$)};
+  \draw[rounded corners=5pt, draw=black!75, thick, fill=gray!12] (0.2,1.1) rectangle (2.8,3.7);
+  \node[align=center] at (1.5,2.4) {\textbf{$A_1 \subset A$}\\[2pt]$6$ vertices\\$d_G(a_1) = 4$\\(octahedron $V$)};
 
-  \draw[rounded corners=5pt, draw=blue!65!black, thick, fill=blue!8] (4.3,1.1) rectangle (6.9,3.7);
-  \node[align=center] at (5.6,2.4) {\textbf{$B_1 \subset B$}\\[2pt]$12$ vertices\\$d_G(b_1) = 3$\\(edge midpoints)};
+  \draw[rounded corners=5pt, draw=blue!65!black, thick, fill=blue!8] (4.4,1.1) rectangle (7.0,3.7);
+  \node[align=center] at (5.7,2.4) {\textbf{$B_1 \subset B$}\\[2pt]$12$ vertices\\$d_G(b_1) = 3$\\(midpoints)};
 
-  \draw[rounded corners=5pt, draw=black!75, thick, fill=gray!12] (8.5,1.1) rectangle (11.1,3.7);
-  \node[align=center] at (9.8,2.4) {\textbf{$A_2 \subset A$}\\[2pt]$12$ vertices\\$d_G(a_2) = 3$\\(edge midpoints)};
+  \draw[rounded corners=5pt, draw=black!75, thick, fill=gray!12] (8.8,1.1) rectangle (11.4,3.7);
+  \node[align=center] at (10.1,2.4) {\textbf{$A_2 \subset A$}\\[2pt]$12$ vertices\\$d_G(a_2) = 3$\\(midpoints)};
 
-  \draw[rounded corners=5pt, draw=blue!65!black, thick, fill=blue!8] (12.5,1.1) rectangle (15.1,3.7);
-  \node[align=center] at (13.8,2.4) {\textbf{$B_2 \subset B$}\\[2pt]$6$ vertices\\$d_G(b_2) = 4$\\(octahedron $V$)};
+  \draw[rounded corners=5pt, draw=blue!65!black, thick, fill=blue!8] (13.0,1.1) rectangle (15.6,3.7);
+  \node[align=center] at (14.3,2.4) {\textbf{$B_2 \subset B$}\\[2pt]$6$ vertices\\$d_G(b_2) = 4$\\(octahedron $V$)};
 
-  % Edges between blocks
-  \foreach \y in {1.6, 2.15, 2.65, 3.2} {
-    \draw[very thick, draw=black!70] (2.9,\y) -- (4.3,\y);
-    \draw[very thick, draw=red!65!black] (6.9,\y) -- (8.5,\y);
-    \draw[very thick, draw=black!70] (11.1,\y) -- (12.5,\y);
+  % Schematic edge bundles: solid double/triple strokes for 24-edge subdivision blocks, dashed strokes for 12-edge matching
+  \foreach \y in {1.55, 2.12, 2.68, 3.25} {
+    \draw[very thick, draw=black!75] (2.8,\y) -- (4.4,\y);
+    \draw[very thick, draw=blue!70!black] (11.4,\y) -- (13.0,\y);
   }
-  \node[font=\scriptsize, align=center] at (3.6,4.05) {$24$ edges\\$\theta = 4+3 = 7$};
-  \node[font=\scriptsize, align=center, text=red!65!black] at (7.7,4.05) {$12$-edge bijection\\$\theta = 3+3 = 6$};
-  \node[font=\scriptsize, align=center] at (11.8,4.05) {$24$ edges\\$\theta = 3+4 = 7$};
+  \foreach \y in {1.75, 2.40, 3.05} {
+    \draw[very thick, dashed, draw=red!70!black] (7.0,\y) -- (8.8,\y);
+  }
+  \node[font=\scriptsize, align=center] at (3.6,4.12) {$24$ block edges\\$d(a_1)+d(b_1) = 7$};
+  \node[font=\scriptsize, align=center, text=red!70!black] at (7.9,4.12) {$12$-edge bijection\\$d(b_1)+d(a_2) = 6$};
+  \node[font=\scriptsize, align=center, text=blue!70!black] at (12.2,4.12) {$24$ block edges\\$d(a_2)+d(b_2) = 7$};
 
-  \node[font=\scriptsize, align=center] at (7.7,0.45) {Global invariants: $|A| = 18$, $|B| = 18$, $|E| = 60$, girth $= 6$, $\Delta_A = \Delta_B = 4$, $\theta(G_{\mathrm{oct}}) = 7$ ($K = 12$), and $\mathrm{cf}(e) = 16 > 12$ for all $60$ edges.};
+  \node[font=\scriptsize, align=center] at (7.9,0.45) {Invariants: $|A| = 18$, $|B| = 18$, $|E| = 60$, girth $= 6$, $\Delta_A = \Delta_B = 4$, $\theta(G_{\mathrm{oct}}) = 7$ ($K = 12$), $\mathrm{cf}(e) = 16 > 12$ on all $60$ edges.};
 \end{tikzpicture}}
-\caption{Architecture of the $36$-vertex, $60$-edge girth-$6$ core $G_{\mathrm{oct}}$ (Proposition~\ref{prop:goct}), formed by bridging two copies of $\mathrm{Subdiv}(K_{2,2,2})$ along their $12$ midpoint vertices.}\label{fig:goct}
+\caption{Block diagram of the $36$-vertex, $60$-edge girth-$6$ core witness $G_{\mathrm{oct}}$ (Proposition~\ref{prop:goct}; bundle strokes are schematic for the $24$-edge $\mathrm{Subdiv}(K_{2,2,2})$ blocks and the $12$-edge midpoint bijection, labeled by endpoint degree sums).}\label{fig:goct}
 \end{figure}
 
 \begin{table}[htbp]
 \centering
-\caption{Certified invariants of extremal, boundary, and obstruction witnesses (\texttt{verify/expected\_output.json}).}\label{tab:witnesses}
+\caption{Finite graph invariants checked by \texttt{verify/\allowbreak verify\_\allowbreak strong\_\allowbreak edge\_\allowbreak ore.py} (\texttt{verify/\allowbreak expected\_\allowbreak output.json}).}\label{tab:witnesses}
 \footnotesize
 \setlength{\tabcolsep}{4.2pt}
 \begin{tabular}{@{}lcccccl@{}}
 \toprule
-Graph $G$ & $(|A|, |B|)$ & $|E|$ & $(\Delta_A, \Delta_B)$ & $\theta(G)$ & $K$ & Key verified property \\
+Graph $G$ & $(|A|, |B|)$ & $|E|$ & $(\Delta_A, \Delta_B)$ & $\theta(G)$ & $K$ & Finite property checked \\
 \midrule
 $K_{2,3}$ & $(3, 2)$ & $6$ & $(2, 3)$ & $5$ & $6$ & $L(G)^2 = K_6$, $\chi'_s = 6$ (attains Theorem~\ref{thm:le2}) \\
 $K_{3,4}$ & $(4, 3)$ & $12$ & $(3, 4)$ & $7$ & $12$ & $L(G)^2 = K_{12}$, $\chi'_s = 12$ (attains Theorems~\ref{thm:le3}, \ref{thm:attain}) \\
@@ -512,7 +530,7 @@ $C_8[2]$ & $(8, 8)$ & $32$ & $(4, 4)$ & $8$ & $16$ & $4$-regular, $S_{1,2,2}$-fr
 \end{table}
 
 \begin{remark}[Part-size bound $\min(|A|, |B|) \le 3$]\label{rem:partsize}
-In \texttt{StrongEdge/\allowbreak Sharpness\allowbreak And\allowbreak Companions.\allowbreak lean} we also formalize the elementary part-size companion (\texttt{adnan\_\allowbreak wang\_\allowbreak of\_\allowbreak min\_\allowbreak part\_\allowbreak card\_\allowbreak le\_\allowbreak three}): if $|A| \le 3$, then either $\Delta_B(G) \le 2$ (covered by Theorem~\ref{thm:le2} after swapping $A$ and $B$) or some $b \in B$ has $d_G(b) = 3 = |A|$, dominating $A$ and forcing $d_G(a) \le \theta(G) - 3$ for all $a \in A$, whence $\chi'_s(G) \le |E(G)| \le 3(\theta(G) - 3) \le \lfloor \theta(G)^2 / 4 \rfloor$ since $(\theta - 6)^2 \ge 0$.
+The module \texttt{SharpnessAndCompanions.lean} under \texttt{StrongEdge/} also formalizes the elementary part-size companion \texttt{adnan\_\allowbreak wang\_\allowbreak of\_\allowbreak min\_\allowbreak part\_\allowbreak card\_\allowbreak le\_\allowbreak three}: if $|A| \le 3$, then either $\Delta_B(G) \le 2$ (covered by Theorem~\ref{thm:le2} after swapping $A$ and $B$) or some $b \in B$ has $d_G(b) = 3 = |A|$, dominating $A$ and forcing $d_G(a) \le \theta(G) - 3$ for all $a \in A$, whence $\chi'_s(G) \le |E(G)| \le 3(\theta(G) - 3) \le \lfloor \theta(G)^2 / 4 \rfloor$ since $(\theta - 6)^2 \ge 0$.
 \end{remark}
 
 \section{Lean 4 formalization}\label{sec:formal}
@@ -524,29 +542,29 @@ The formalization targets Lean~4 toolchain \texttt{leanprover/\allowbreak lean4:
   \begin{itemize}[leftmargin=1.5em]
     \item \texttt{BipartiteStrongEdge.\allowbreak adnan\_\allowbreak wang\_\allowbreak of\_\allowbreak min\_\allowbreak part\_\allowbreak maxDegree\_\allowbreak le\_\allowbreak two} (Theorem~\ref{thm:le2});
     \item \texttt{BipartiteStrongEdge.\allowbreak adnan\_\allowbreak wang\_\allowbreak of\_\allowbreak min\_\allowbreak part\_\allowbreak maxDegree\_\allowbreak le\_\allowbreak three\_\allowbreak main} (Theorem~\ref{thm:le3});
-    \item \texttt{BipartiteStrongEdge.\allowbreak strong\_\allowbreak colorable\_\allowbreak 12\_\allowbreak of\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak seven\_\allowbreak core} (Theorem~\ref{thm:core7});
-    \item \texttt{BipartiteStrongEdge.\allowbreak exists\_\allowbreak bipartite\_\allowbreak sharpness} (Theorem~\ref{thm:attain}).
+    \item \texttt{BipartiteStrongEdge.\allowbreak strong\_\allowbreak colorable\_\allowbreak 12\_\allowbreak of\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak seven\_\allowbreak core} (Theorem~\ref{thm:core7}, implication with premise \texttt{h\_core} and fixed \texttt{Fin 12} target);
+    \item \texttt{BipartiteStrongEdge.\allowbreak exists\_\allowbreak bipartite\_\allowbreak sharpness} (Theorem~\ref{thm:attain}, existential lower bound on \texttt{Fin theta}).
   \end{itemize}
-  \item \textbf{Seven-module internal architecture (\texttt{StrongEdge/*.lean}, outside \texttt{comparator.json}):}
+  \item \textbf{Seven-module internal architecture (\texttt{StrongEdge/*.lean}, outside \texttt{comparator.json}) and \texttt{Audit.lean}:}
   \begin{itemize}[leftmargin=1.5em]
-    \item \texttt{StrongEdge/Defs.lean} and \texttt{StrongEdge/Foundations.lean}: token-identical \texttt{Challenge.lean} definitions (so \texttt{Solution} builds without importing \texttt{Challenge}), conflict symmetry and subgraph monotonicity, universe-polymorphic component reduction to \texttt{SimpleGraph (Fin n)}, Lemmas~\ref{lem:conflict}--\ref{lem:leaf-deg2}, and small/large Ore-degree dispatch ($\theta \le 4$ and $\theta \ge 12$);
+    \item \texttt{StrongEdge/Defs.lean} and \texttt{StrongEdge/Foundations.lean}: token-identical \texttt{Challenge.lean} definitions, \texttt{edgesConflict\_\allowbreak deleteIncidenceSet\_\allowbreak iff}, injective edge-count bound \texttt{strong\_\allowbreak colorable\_\allowbreak of\_\allowbreak card\_\allowbreak edgeFinset\_\allowbreak le}, conflict upper bounds (Lemmas~\ref{lem:conflict}--\ref{lem:leaf-deg2}), $\theta \le 4$ leaf-plus-$(2, 2)$ closure (\texttt{strong\_\allowbreak colorable\_\allowbreak of\_\allowbreak side\_\allowbreak three\_\allowbreak and\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak four}), and conditional $\theta \ge 12$ two-edge incidence-deletion helper (\texttt{strong\_\allowbreak colorable\_\allowbreak of\_\allowbreak side\_\allowbreak three\_\allowbreak and\_\allowbreak oreDegree\_\allowbreak ge\_\allowbreak twelve});
     \item \texttt{StrongEdge/Nakprasit2Delta.lean}: $B$-singular existence, duplex maximization via \texttt{Finset.\allowbreak max'\_\allowbreak mem}, the $1$-swap Lemma~\ref{lem:nak1swap}, and Theorem~\ref{thm:le2};
-    \item \texttt{StrongEdge/BSingular3Delta.lean}: typed bipartite relation padding (\texttt{PadR R0} over \texttt{B \ensuremath{\oplus} \ensuremath{\Sigma} a : A, Fin (3 - \#(bNhds R0 a))}), lexicographic optimization of $H_i$ (Lemma~\ref{lem:hyz-struct}), cycle-free $4q$ coloring, and finite-Hall pair-graph + Brooks/$K_4$-peeling $3q$ coloring for $q \le 5$ (Lemma~\ref{lem:bsing34});
-    \item \texttt{StrongEdge/StarLeavesT1.lean}: star-with-leaves deletion and Hall/pigeonhole extensions at $\theta \le 7$ ($d = 5$, Lemma~\ref{lem:t1} and Theorem~\ref{thm:core7}) and side-bounded $\theta \le 6$ ($d = 4$, \texttt{strong\_\allowbreak colorable\_\allowbreak 9\_\allowbreak of\_\allowbreak side\_\allowbreak three\_\allowbreak and\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak six}, specializing Lemma~\ref{lem:theta6} to \texttt{HasSideBoundedBipartition G 3});
-    \item \texttt{StrongEdge/ConnectednessT2.lean}: connected $B_6$ closure (Lemma~\ref{lem:t2}) and direct edge-count induction at $\theta \le 8$ via conflict-disjoint clopen splitting of $B_6 \cup N_H(B_6)$ and two-edge bridge recoloring;
-    \item \texttt{StrongEdge/SharpnessAndCompanions.lean} and \texttt{Audit.lean}: complete bipartite clique proof of Theorem~\ref{thm:attain}, Remark~\ref{rem:partsize}, and the induced-matching characterization (\texttt{isStrongEdgeColoring\_\allowbreak iff\_\allowbreak inducedMatching}) in \texttt{StrongEdge/\allowbreak SharpnessAndCompanions.lean}, together with transitive \texttt{\#print axioms} checks across all target and companion theorems in \texttt{Audit.lean}.
+    \item \texttt{StrongEdge/BSingular3Delta.lean}: typed bipartite relation padding (\texttt{PadR R0} over \texttt{B \ensuremath{\oplus} \ensuremath{\Sigma} a : A, Fin (3 - \#(bNhds R0 a))}), $(|A_1|, |A_2|)$-optimized $4q$ coloring (coloring lonely cycles \texttt{S\_per} and rooted lonely trees without odd-cycle minimization), and lexicographic $(|A_1|, |A_2|, -|\mathcal{C}|)$ $3q$ coloring for $q \le 5$ via finite-Hall pair-graph + Brooks/$K_4$-peeling nonmonochromatic hypergraph coloring (Lemma~\ref{lem:bsing34});
+    \item \texttt{StrongEdge/StarLeavesT1.lean}: \texttt{restrictOut} vertex-set deletion, Theorem~\ref{thm:core7}, and the conditional side-bounded star helpers \texttt{strong\_\allowbreak colorable\_\allowbreak 12\_\allowbreak of\_\allowbreak side\_\allowbreak three\_\allowbreak and\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak seven} and \texttt{strong\_\allowbreak colorable\_\allowbreak 9\_\allowbreak of\_\allowbreak side\_\allowbreak three\_\allowbreak and\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak six} dispatched in \texttt{Solution.lean} at $\theta = 7$ and $\theta = 6$ (taking $(3, 4)$ and $(3, 3)$ premises);
+    \item \texttt{StrongEdge/ConnectednessT2.lean}: standalone connected $B_6$-closure lemma \texttt{hasSideBounded\_\allowbreak two\_\allowbreak of\_\allowbreak connected\_\allowbreak degree\_\allowbreak six\_\allowbreak closed} (Lemma~\ref{lem:t2}(i)) and the conditional edge-count clopen/bridge helper \texttt{strong\_\allowbreak colorable\_\allowbreak 16\_\allowbreak of\_\allowbreak side\_\allowbreak three\_\allowbreak and\_\allowbreak oreDegree\_\allowbreak le\_\allowbreak eight} dispatched in \texttt{Solution.lean} at $\theta = 8$ (Lemma~\ref{lem:t2}(ii), taking a $(3, 5)$ premise);
+    \item \texttt{StrongEdge/SharpnessAndCompanions.lean} and \texttt{Audit.lean}: \texttt{balancedCompleteBipartite} proof of Theorem~\ref{thm:attain}, Remark~\ref{rem:partsize}, and \texttt{isStrongEdgeColoring\_\allowbreak iff\_\allowbreak inducedMatching} in \texttt{StrongEdge/\allowbreak SharpnessAndCompanions.lean}, while \texttt{Audit.lean} prints \texttt{\#print axioms} footprints for all $13$ listed target and companion declarations.
   \end{itemize}
 \end{enumerate}
 \par}
 
-\section{Computational methods and reproducibility}\label{sec:comp}
+\section{Computational checks and reproducibility}\label{sec:comp}
 
-The standalone pure-standard-library Python script \texttt{verify/\allowbreak verify\_\allowbreak strong\_\allowbreak edge\_\allowbreak ore.py} (with deterministic seed \texttt{20261213} and byte-checked output \texttt{verify/\allowbreak expected\_\allowbreak output.json}) independently tests every constructive step and finite witness:
+The standalone pure-standard-library Python script \texttt{verify/\allowbreak verify\_\allowbreak strong\_\allowbreak edge\_\allowbreak ore.py} (deterministic seed \texttt{20261213}, byte-checked against \texttt{verify/\allowbreak expected\_\allowbreak output.json}) runs the following finite checks:
 \begin{itemize}[leftmargin=2em]
-  \item \emph{Complete bipartite attainment:} verifies $L(K_{\lfloor \theta/2 \rfloor, \lceil \theta/2 \rceil})^2 = K_{\lfloor \theta^2/4 \rfloor}$ across $2 \le \theta \le 16$ ($15$ cases, $0$ failures, including $\chi'_s(K_{3,4}) = 12$ and $\chi'_s(K_{4,4}) = 16$);
-  \item \emph{Constructive $1$-swap $(2, q)$ coloring:} executes Lemma~\ref{lem:nak1swap} across $10{,}172$ bipartite graphs ($6{,}026$ exhaustive labeled graphs on $a + b \le 7$, $2{,}646$ exhaustive row-sorted graphs on $a + b = 8$, and $1{,}500$ random instances, performing $6{,}382$ swaps with $0$ conflict violations);
-  \item \emph{Star-with-leaves extensions:} verifies $0 / 15{,}000$ failures on adversarial $\theta = 7, d = 5$ profiles, end-to-end $12$-coloring of $\mathrm{Subdiv}(K_6)$ ($30$ edges, $\min_e \mathrm{cf}(e) = 13$, $0$ violations), $0 / 160{,}000$ failures across all $20^4$ equal-$S^*$ $4$-tuples at $\theta = 6, d = 4$, and $0 / 10{,}000$ adversarial $\theta = 6$ trials;
-  \item \emph{Clopen $\theta = 8$ reduction and $(3, q)$ decompositions:} verifies $\mathrm{Subdiv}(K_7)$ ($42$ edges, $\mathrm{cf}(e) = 16$, $12$-colored) plus $1{,}172$ connected $\delta \ge 2, \theta = 8$ graphs ($98$ with $\Delta_B = 6$, $0$ unreduced with $\Delta_A > 2$), $300$ hypergraph $D \le 4$ trials, $305$ $(3, q)$ graphs for $q \le 5$, and $200$ $4q$-colored graphs for $\theta \ge 12$ ($0$ violations), alongside all invariants of $G_{\mathrm{oct}}$ and $C_8[2]$ in Table~\ref{tab:witnesses}.
+  \item \emph{Complete bipartite cliques:} checks $L(K_{\lfloor \theta/2 \rfloor, \lceil \theta/2 \rceil})^2 = K_{\lfloor \theta^2/4 \rfloor}$ across $2 \le \theta \le 16$ ($15$ cases, $0$ failures, including $\chi'_s(K_{3,4}) = 12$ and $\chi'_s(K_{4,4}) = 16$);
+  \item \emph{Constructive $1$-swap $(2, q)$ coloring:} runs Lemma~\ref{lem:nak1swap} on $10{,}172$ bipartite graphs ($6{,}026$ nonempty fixed-side labeled graphs on $a + b \le 7$ with $\Delta_A \le 2$, $2{,}646$ nonempty fixed-side $A$-row-sorted graphs on $a + b = 8$ with $\Delta_A \le 2$, and $1{,}500$ seeded random $(2, q)$ instances, performing $6{,}382$ swaps with $0$ conflict violations);
+  \item \emph{Star-with-leaves extensions:} checks $0 / 15{,}000$ failures on sampled $\theta = 7, d = 5$ $(S_i, M_i)$ profiles, end-to-end $12$-coloring of $\mathrm{Subdiv}(K_6)$ ($30$ edges, $\min_e \mathrm{cf}(e) = 13$, $0$ violations), $0 / 160{,}000$ failures across all $20^4$ equal-$S^*$ $4$-tuples at $\theta = 6, d = 4$, and $0 / 10{,}000$ sampled $\theta = 6, d = 4$ profile trials;
+  \item \emph{Clopen/bridge $\theta = 8$ checks and $(3, q)$ / $4q$ colorings:} checks $12$-coloring of $\mathrm{Subdiv}(K_7)$ ($42$ edges, $\mathrm{cf} = 16$) and $\mathrm{Subdiv}(K_{2,2,2,2})$ ($48$ edges, $\mathrm{cf} = 16$), $16$-coloring of $\mathrm{Subdiv}(K_7) \sqcup K_{5,3}$ ($57$ edges, $\Delta_A = 3, \Delta_B = 6$), and $1{,}172$ small random connected $\delta \ge 2, \Delta_A \le 3, \theta = 8$ graphs on $a \le 12, b \le 8$ ($98$ with $\Delta_B = 6$: $19$ two-step-closed instances with $\Delta_A = 2$ $12$-colored and $79$ having a degree-$2$ bridge to degree $\le 5$; $0$ with $\min_e \mathrm{cf}(e) \ge 16$, as simple $6$-regular subdivisions have $|A| \ge 21$), plus $300$ $D \le 4$ hypergraph trials, $305$ $(3, q)$ graphs ($q \le 5$), $200$ $(|A_1|, |A_2|)$-optimized $4q$ instances with verified actual $\theta(G) \in [12, 18]$ and $\Delta_B(G) = \theta(G) - 3$ ($0$ violations), and the invariants of $G_{\mathrm{oct}}$ and $C_8[2]$ in Table~\ref{tab:witnesses}.
 \end{itemize}
 From the repository root, build and verify with:
 \begin{verbatim}
@@ -559,19 +577,19 @@ From the repository root, build and verify with:
 
 \section{Related work and status of the problem}\label{sec:related}
 
-For bipartite graphs with partwise maximum degrees $(p, q)$, Brualdi and Quinn Massey's bound $\chi'_s(G) \le pq$~\cite{BQM93} holds for $\min(p, q) \le 2$~\cite{Nak08}, for $\min(p, q) = 3$~\cite{HYZ17} (following the $4\Delta_B$ bound of~\cite{BLV16}), fractionally and asymptotically~\cite{Debski17,LYZ26}, and in dense or block-structured regimes studied in December~2026 preprints by Hao, Yang, and Yu~\cite{HYY26}, Lu and Feng~\cite{LF26}, and Wu and Peng~\cite{WP26}. For bounded Ore-degree in general (non-bipartite) graphs, recent preprints establish $\chi'_s(G) \le 28$ for $\theta(G) \le 9$~\cite{HKX26} and sparse bounds at $\theta(G) \in \{7, 8\}$~\cite{Wang26Sparse,Wang26Seven}.
+For bipartite graphs with partwise maximum degrees $(p, q)$, Brualdi and Quinn Massey's bound $\chi'_s(G) \le pq$~\cite{BQM93} holds for $\min(p, q) \le 2$~\cite{Nak08} and $\min(p, q) = 3$~\cite{HYZ17} (following the $4\Delta_B$ bound of~\cite{BLV16}); earlier symmetric fractional progress $\chi'_{s,f}(G) \le 1.4762\,\Delta(G)^2$ was obtained by D\k{e}bski~\cite{Debski17}, while Luo, Yu, and Zhou~\cite{LYZ26} (November~2026) proved both the exact fractional product bound $\chi'_{s,f}(G) \le pq$ and the asymptotic bound $(1 + o(1))pq$. Multiplicative improvements for large degrees were given by Hao, Yang, and Yu~\cite{HYY26} (June/July~2026), and dense or block-structured regimes are studied in December~2026 preprints by Lu and Feng~\cite{LF26} and Wu and Peng~\cite{WP26}. For bounded Ore-degree in general (non-bipartite) graphs, recent works establish $\chi'_s(G) \le 28$ for $\theta(G) \le 9$~\cite{HKX26} and sparse bounds at $\theta(G) \in \{7, 8\}$~\cite{Wang26Sparse,Wang26Seven}.
 
-In the bipartite Ore-degree setting initiated by Adnan and Wang~\cite{AW26} (submitted December~9, 2026, \texttt{arXiv:2612.15484v1}), Conjecture~1.1 holds for $\theta \le 4$ by greedy coloring, $\theta = 5$ by Wu and Lin~\cite{WL08}, $\theta = 6$ by Nakprasit and Nakprasit~\cite{NN15} (and independently by Lemma~\ref{lem:theta6}), $S_{1,1,3}$-free bipartite graphs~\cite[Theorem~1.3]{AW26}, and $\min(\Delta_A, \Delta_B) \le 2$ plus $\min(\Delta_A, \Delta_B) = 3, \theta \ge 9$ by Tseng~\cite{Tseng26} (December~11, 2026, \texttt{doi:10.5281/zenodo.25090395}), who posed $\min(\Delta_A, \Delta_B) = 3, \theta \in \{7, 8\}$ as Question~1(1). Note also that for chordal bipartite graphs ($L(G)^2$ weakly chordal~\cite{CST03,Chang04}) and $P_6$-free bipartite graphs ($L(G)^2$ $P_4$-free, hence a cograph~\cite{Seinsche74}), perfection of $L(G)^2$ immediately equates $\chi'_s(G) = \omega(L(G)^2) \le \chi'_{s,f}(G) \le \lfloor \theta(G)^2 / 4 \rfloor$ via~\cite[Theorem~1.2]{AW26}.
+In the bipartite Ore-degree setting initiated by Adnan and Wang~\cite{AW26} (December~9, 2026, \texttt{arXiv:\allowbreak 2612.\allowbreak 15484v1}), Conjecture~1.1 holds for $\theta \le 4$~\cite[Lemma~3.1]{AW26}, $\theta = 5$ by Wu and Lin~\cite{WL08}, $\theta = 6$ by Nakprasit and Nakprasit~\cite{NN15}, $S_{1,1,3}$-free bipartite graphs~\cite[Theorem~1.3]{AW26}, $\min(\Delta_A, \Delta_B) \le 2$ by Tseng~\cite[Theorem~1]{Tseng26} (December~11, 2026, \texttt{doi:\allowbreak 10.5281/\allowbreak zenodo.\allowbreak 25090395}), and $\min(\Delta_A, \Delta_B) = 3$ with $\theta \ge 10$ via leaf deletion and~\cite{HYZ17}~\cite[Theorem~2]{Tseng26} (with $\theta = 9$ repaired in Remark~\ref{rem:theta9}). Note also two perfection corollaries via~\cite[Theorem~1.2]{AW26} ($\chi'_{s,f}(G) \le \lfloor \theta(G)^2 / 4 \rfloor$): (a) if $G$ is chordal bipartite (or AT-free bipartite~\cite{Chang03}), then $G$ is weakly chordal, so $L(G)^2$ is weakly chordal~\cite{CST03,KUW15} and hence perfect~\cite{Hayward85}, giving $\chi'_s(G) = \omega(L(G)^2) \le \chi'_{s,f}(G) \le \lfloor \theta(G)^2 / 4 \rfloor$; (b) if $G$ is \emph{bipartite} and $P_6$-free, then $L(G)^2$ is $P_4$-free (hence a cograph and perfect~\cite{Seinsche74}): indeed, if $e_0 - e_1 - e_2 - e_3$ were an induced $P_4$ in $L(G)^2$ ($\mathrm{dist}_G(e_i, e_j) \ge 2$ for $|i - j| \ge 2$), then when $e_1 = aw$ and $e_2 = wb$ share $w$, edges $pa$ ($p \in e_0 = qp$) and $br$ ($r \in e_3$) give an induced $P_6$ $q - p - a - w - b - r$ by bipartiteness; when $e_1 \cap e_2 = \emptyset$, choosing $w_1 w_2 \in E(G)$ ($w_1 \in e_1 = a_1 w_1$, $w_2 \in e_2 = w_2 a_2$) maximizing $2\,\mathbf{1}[\mathrm{dist}_G(w_1, e_0) \le 1] + \mathbf{1}[\mathrm{dist}_G(w_2, e_3) \le 1]$ and extending by $2$ vertices toward $e_0$ and $e_3$ yields a $6$-vertex path whose sole potential bipartite chord $a_1 a_2$ (when $\mathrm{dist}_G(w_1, e_0) \ge 2$ and $\mathrm{dist}_G(w_2, e_3) \ge 2$) would score $3 > 0$, contradicting maximality.
 
-As of December~13, 2026, queries across the Palomar Formalization Registry, \texttt{google-\allowbreak deepmind/\allowbreak formal-\allowbreak conjectures}, \texttt{lefttosolve2/\allowbreak open-\allowbreak math-\allowbreak agents}, GitHub, GitLab, Zenodo, DataCite, and arXiv showed zero Lean~4 formalizations of \texttt{arXiv:2612.15484} and zero prior resolutions of Tseng's Question~1(1) (while \texttt{ymkaddur/\allowbreak computer-\allowbreak science-\allowbreak problems} at commit \texttt{eaa3af66\allowbreak 3b44569f\allowbreak 5cef0f9f\allowbreak ca33b08e\allowbreak 1bfc2e95} listed Conjecture~1.1 as open in \texttt{problems/CSP-0086.md} on December~11, 2026). Beyond the cited public sources, coverage across private, unindexed, or concurrent work is undetermined, and no priority claim is made.
+{\raggedright\noindent On December~13, 2026 UTC, paginated API queries across the Palomar Formalization Registry (through entry \texttt{PALOMAR-\allowbreak 2026-\allowbreak 12-\allowbreak 13-\allowbreak 000048} across \texttt{2612.15484}, \texttt{25090395}, \texttt{BipartiteStrongEdge}, \texttt{Adnan}, \texttt{Runze Wang}, \texttt{I-Wei Tseng}, \texttt{strong edge coloring}, \texttt{strong chromatic index}, and \texttt{Ore-\allowbreak degree}), GitHub (including \texttt{google-\allowbreak deepmind/\allowbreak formal-\allowbreak conjectures}, \texttt{lefttosolve2/\allowbreak open-\allowbreak math-\allowbreak agents}, and code and repository searches), GitLab, Zenodo (all $200$ records of Tseng and $391$ of Wu--Peng), DataCite, OSF, Crossref, and arXiv returned no prior Lean~4 formalizations of \texttt{arXiv:\allowbreak 2612.\allowbreak 15484v1} and no prior resolutions of Tseng's Question~1(1). In addition, the problem tracker \texttt{ymkaddur/\allowbreak computer-\allowbreak science-\allowbreak problems} (file \texttt{problems/\allowbreak CSP-0086.md}, lines~1--14, pinned at commit \texttt{eaa3af663b44569f5cef\allowbreak 0f9fca33b08e1bfc2e95}) recorded full Conjecture~1.1 as \texttt{OPEN\_\allowbreak SUPPORTED} as of December~11, 2026. Rate-limited anonymous endpoints (Codeberg, OpenAlex) and private, unindexed, or concurrent work are not ruled out, and no priority claim is made.\par}
 
 \section{Conclusion and open problems}\label{sec:conclusion}
 
-Star-with-leaves and boundary-free component reductions resolve both open values $\theta(G) \in \{7, 8\}$ of Tseng's Question~1(1) for $\min(\Delta_A, \Delta_B) = 3$ and reduce general $\theta(G) \le 7$ bipartite graphs to induced cores with $2 \le \delta(H) \le \Delta(H) \le 4$. Three concrete directions remain:
+Star-with-leaves and clopen/bridge reductions resolve both open values $\theta(G) \in \{7, 8\}$ of Tseng's Question~1(1) for $\min(\Delta_A, \Delta_B) = 3$ and reduce general $\theta(G) \le 7$ bipartite graphs to induced cores with $2 \le d_H(w) \le 4$. Three concrete directions remain:
 \begin{enumerate}[leftmargin=2em]
-  \item \emph{Formalizing $\theta \in \{5, 9, 10, 11\}$ in Lean~4:} Formalizing Wu and Lin's $\theta = 5$ Kempe argument~\cite{WL08} and the $D \in \{5, 6, 7\}$ hypergraph $3$-coloring case of Huang, Yu, and Zhou~\cite{HYZ17} would remove the side hypothesis \texttt{hth} from \texttt{adnan\_\allowbreak wang\_\allowbreak of\_\allowbreak min\_\allowbreak part\_\allowbreak maxDegree\_\allowbreak le\_\allowbreak three\_\allowbreak main}.
-  \item \emph{General bipartite cores with $\theta(H) = 7$ and $2 \le d_H(w) \le 4$:} Closing the hypothesis \texttt{h\_core} of Theorem~\ref{thm:core7} requires handling mixed cores such as $G_{\mathrm{oct}}$ (Proposition~\ref{prop:goct}) where both parts contain degree-$4$ vertices and $\mathrm{cf}(e) = 16 > 12$ globally.
-  \item \emph{$S_{1,2,2}$-free bipartite graphs and $\min(\Delta_A, \Delta_B) = 4$:} Extending~\cite[Theorem~1.3]{AW26} from $S_{1,1,3}$-free to $S_{1,2,2}$-free bipartite graphs (where $C_{10}$ and $C_8[2]$ in Table~\ref{tab:witnesses} show $L(G)^2$ need not be perfect) and addressing Tseng's Question~1(2) for $\min(\Delta_A, \Delta_B) = 4$ at large $\theta$ remain open.
+  \item \emph{Formalizing $\theta \in \{5, 9, 10, 11\}$ in Lean~4:} Formalizing Wu and Lin's $\theta = 5$ argument~\cite{WL08} and the $D \in \{5, 6, 7, 8\}$ ($q \in \{6, 8, 9\}$) hypergraph $3$-coloring cases of Huang, Yu, and Zhou~\cite{HYZ17} (paired with Remark~\ref{rem:theta9} at $\theta = 9$) would remove the side hypothesis \texttt{hth} from \texttt{adnan\_\allowbreak wang\_\allowbreak of\_\allowbreak min\_\allowbreak part\_\allowbreak maxDegree\_\allowbreak le\_\allowbreak three\_\allowbreak main}.
+  \item \emph{General bipartite cores with $\theta(H) = 7$ and $2 \le d_H(w) \le 4$:} Discharging \texttt{h\_core} in Theorem~\ref{thm:core7} requires handling mixed $[2, 4]$-degree cores such as $G_{\mathrm{oct}}$ (Proposition~\ref{prop:goct}) where $\Delta_A = \Delta_B = 4$ and $\mathrm{cf}(e) = 16 > 12$ globally.
+  \item \emph{$S_{1,2,2}$-free bipartite graphs and $\min(\Delta_A, \Delta_B) = 4$:} Extending~\cite[Theorem~1.3]{AW26} from $S_{1,1,3}$-free to $S_{1,2,2}$-free bipartite graphs (where $C_{10}$, whose line-graph square contains an induced $C_5$, and $C_8[2]$ in Table~\ref{tab:witnesses} show $L(G)^2$ need not be perfect) and addressing Tseng's Question~1(2) for $\min(\Delta_A, \Delta_B) = 4$ at large $\theta$ remain open.
 \end{enumerate}
 
 \section*{Acknowledgements}
@@ -580,7 +598,7 @@ The author thanks Eshal Adnan, Runze Wang, and I-Wei Tseng for formulating the p
 
 \section{AI assistance disclosure}\label{sec:ai}
 
-Google Antigravity (model \texttt{gemini-4-carbon}, Google DeepMind, running in T3 Code) assisted with structural exploration, mathematical proof construction, Python verification scripts, Lean~4 formalization, and manuscript drafting under the direction of Lucas Daniel Flowers, and Google DeepMind model \texttt{gemini-4-neon} performed independent read-only prior-art and pre-submission editorial verification passes. No AI system is listed as an author, and Lucas Daniel Flowers takes full responsibility for all mathematical and formal content.
+Google Antigravity (model \texttt{gemini-4-carbon}, Google DeepMind, running in T3 Code) assisted with structural exploration, mathematical proof construction, Python verification scripts, Lean~4 formalization, and manuscript drafting under the direction of Lucas Daniel Flowers, while Google DeepMind model \texttt{gemini-4-neon} and OpenAI Codex CLI model \texttt{gpt-6.2-sol} performed independent read-only prior-art and pre-submission editorial verification passes. No AI system is listed as an author, and Lucas Daniel Flowers takes full responsibility for all mathematical and formal content.
 
 \section*{Code and data availability}
 
@@ -603,7 +621,8 @@ in \emph{Fourth Annual IEEE International Conference on Pervasive Computing and 
 \bibitem{BLV16}
 J.~Bensmail, A.~Lagoutte, and P.~Valicov,
 \emph{Strong edge-coloring of $(3, \Delta)$-bipartite graphs},
-Discrete Math.\ \textbf{339} (2016), no.~1, 391--398.
+Discrete Math.\ \textbf{339} (2016), no.~1, 391--398
+(\href{https://arxiv.org/abs/1412.2624v2}{arXiv:1412.2624v2}).
 \href{https://doi.org/10.1016/j.disc.2015.08.026}{doi:10.1016/j.disc.2015.08.026}
 
 \bibitem{BQM93}
@@ -615,16 +634,19 @@ Discrete Math.\ \textbf{122} (1993), no.~1--3, 51--58.
 K.~Cameron, R.~Sritharan, and Y.~Tang,
 \emph{Finding a maximum induced matching in weakly chordal graphs},
 Discrete Math.\ \textbf{266} (2003), no.~1--3, 133--142.
+\href{https://doi.org/10.1016/S0012-365X(02)00803-8}{doi:10.1016/S0012-365X(02)00803-8}
 
-\bibitem{Chang04}
+\bibitem{Chang03}
 J.-M.~Chang,
 \emph{Induced matchings in asteroidal triple-free graphs},
-Discrete Appl.\ Math.\ \textbf{132} (2004), no.~1--3, 67--78.
+Discrete Appl.\ Math.\ \textbf{132} (2003), no.~1--3, 67--78.
+\href{https://doi.org/10.1016/S0166-218X(03)00390-1}{doi:10.1016/S0166-218X(03)00390-1}
 
 \bibitem{Debski17}
 M.~D\k{e}bski,
 \emph{Fractional strong chromatic index of bipartite graphs},
 Discrete Math.\ \textbf{340} (2017), no.~7, 1508--1513.
+\href{https://doi.org/10.1016/j.disc.2017.02.006}{doi:10.1016/j.disc.2017.02.006}
 
 \bibitem{FGST89}
 R.~J.~Faudree, A.~Gy\'arf\'as, R.~H.~Schelp, and Zs.~Tuza,
@@ -634,28 +656,41 @@ Discrete Math.\ \textbf{78} (1989), no.~1--2, 83--87.
 \bibitem{HYY26}
 Y.~Hao, T.~Yang, and X.~Yu,
 \emph{Strong chromatic index of bipartite graphs},
-preprint (2026), \href{https://arxiv.org/abs/2606.23824}{arXiv:2606.23824}.
+preprint (submitted June~2026, revised July~2026), \href{https://arxiv.org/abs/2606.23824v2}{arXiv:2606.23824v2}.
+
+\bibitem{Hayward85}
+R.~B.~Hayward,
+\emph{Weakly triangulated graphs},
+J.~Combin.\ Theory Ser.~B \textbf{39} (1985), no.~3, 200--208.
 
 \bibitem{HKX26}
 X.~Hu, J.~Kong, and Y.~Xue,
 \emph{Strong chromatic index of graphs with Ore-degree at most nine},
-preprint (Nov.~2026), \href{https://arxiv.org/abs/2611.25381}{arXiv:2611.25381}.
+preprint (Nov.~2026), \href{https://arxiv.org/abs/2611.25381v1}{arXiv:2611.25381v1}.
 
 \bibitem{HYZ17}
 M.~Huang, G.~Yu, and X.~Zhou,
 \emph{The strong chromatic index of $(3, \Delta)$-bipartite graphs},
 Discrete Math.\ \textbf{340} (2017), no.~5, 1143--1149
 (\href{https://arxiv.org/abs/1806.07017v1}{arXiv:1806.07017v1}).
+\href{https://doi.org/10.1016/j.disc.2016.10.016}{doi:10.1016/j.disc.2016.10.016}
+
+\bibitem{KUW15}
+T.~Kloks, C.-T.~Ung, and Y.-L.~Wang,
+\emph{On the strong chromatic index and maximum induced matching of tree-cographs, permutation graphs and chordal bipartite graphs},
+J.~Discrete Algorithms \textbf{30} (2015), 21--33
+(\href{https://arxiv.org/abs/1110.3583v2}{arXiv:1110.3583v2}).
+\href{https://doi.org/10.1016/j.jda.2014.11.004}{doi:10.1016/j.jda.2014.11.004}
 
 \bibitem{LF26}
 X.~Lu and Y.-D.~Feng,
 \emph{Compatibility bounds for strong edge-colouring of bipartite graphs},
-preprint (Dec.~2026), \href{https://arxiv.org/abs/2612.09046}{arXiv:2612.09046}.
+preprint (Dec.~2026), \href{https://arxiv.org/abs/2612.09046v1}{arXiv:2612.09046v1}.
 
 \bibitem{LYZ26}
 R.~Luo, G.~Yu, and X.~Zhou,
 \emph{The Brualdi--Quinn conjecture on strong edge-coloring holds fractionally and asymptotically},
-preprint (Nov.~2026), \href{https://arxiv.org/abs/2611.10883}{arXiv:2611.10883}.
+preprint (Nov.~7, 2026), \href{https://arxiv.org/abs/2611.10883v1}{arXiv:2611.10883v1}.
 
 \bibitem{Mathlib20}
 The mathlib Community,
@@ -673,6 +708,7 @@ Discrete Math.\ \textbf{308} (2008), no.~16, 3726--3728.
 K.~Nakprasit and K.~Nakprasit,
 \emph{The strong chromatic index of graphs with restricted Ore-degrees},
 Ars Combin.\ \textbf{118} (2015), 373--380.
+\url{https://combinatorialpress.com/article/ars/Volume%20118/volume-118-paper-30.pdf}
 
 \bibitem{Seinsche74}
 D.~Seinsche,
@@ -693,12 +729,13 @@ J.~Comb.\ Optim.\ \textbf{51} (2026), no.~1, Art.~2.
 \bibitem{Wang26Sparse}
 R.~Wang,
 \emph{Strong edge-coloring of sparse graphs with Ore-degree $7$ or $8$},
-preprint (2026), \href{https://arxiv.org/abs/2602.03862}{arXiv:2602.03862}.
+preprint (2026), \href{https://arxiv.org/abs/2602.03862v1}{arXiv:2602.03862v1}.
 
 \bibitem{WL08}
 J.~Wu and W.~Lin,
 \emph{The strong chromatic index of a class of graphs},
 Discrete Math.\ \textbf{308} (2008), no.~24, 6254--6261.
+\href{https://doi.org/10.1016/j.disc.2007.11.051}{doi:10.1016/j.disc.2007.11.051}
 
 \bibitem{WP26}
 P.~Wu and Q.~Peng,

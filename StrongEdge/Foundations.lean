@@ -31,7 +31,7 @@ Establishes the shared structural infrastructure for `arXiv:2612.15484`:
 3. Tseng's conflict-counting bound (Lemma 1), leaf reduction `d = 1` (Lemma 2), and degree-two
    conflict reduction `d = 2` (Lemma 3).
 4. Complete strong `(oreDegree G) ^ 2 / 4`-coloring proofs for `oreDegree G <= 4` and
-   (given the cycle-free `4 * q` decomposition hypothesis) `12 <= oreDegree G`.
+   (given the `(A₁, A₂)`-optimized `4 * q` decomposition hypothesis) `12 <= oreDegree G`.
 -/
 
 public section
