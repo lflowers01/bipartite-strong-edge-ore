@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "BipartiteStrongEdge.adnan_wang_of_min_part_maxDegree_le_two",
+    "BipartiteStrongEdge.adnan_wang_of_min_part_maxDegree_le_three_main",
+    "BipartiteStrongEdge.strong_colorable_12_of_oreDegree_le_seven_core",
+    "BipartiteStrongEdge.exists_bipartite_sharpness"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

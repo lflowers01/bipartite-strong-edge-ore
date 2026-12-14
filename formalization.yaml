@@ -1,0 +1,335 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/99c678e569c7c4c0772db297c5ddd5e4c9b6322e/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Strong edge coloring of side-degree-bounded bipartite graphs with restricted Ore-degree (arXiv:2612.15484)"
+  description: >-
+    In a finite simple graph G, two distinct edges conflict if they share an endpoint or an edge
+    of G joins an endpoint of one to an endpoint of the other (BipartiteStrongEdge.EdgesConflict),
+    and the Ore-degree theta(G) is the maximum of d_G(u) + d_G(v) over edges uv of G (0 if E(G)
+    is empty; BipartiteStrongEdge.oreDegree). Eshal Adnan and Runze Wang (arXiv:2612.15484v1,
+    2026, Conjecture 1.1) conjectured that every finite simple bipartite graph G admits a strong
+    edge coloring with floor(theta(G)^2 / 4) colors, and I-Wei Tseng (doi:10.5281/zenodo.25090395,
+    2026) proved this bound when one part has maximum degree at most 2 or has maximum degree 3
+    with theta(G) >= 9, posing min(Delta_A, Delta_B) = 3 with theta(G) in {7, 8} as Open
+    Question 1(1). This self-contained Lean 4 (v4.36.0, Mathlib v4.36.0) development proves:
+    (1) Conjecture 1.1 for all bipartite graphs with min(Delta_A, Delta_B) <= 2 across all
+    Ore-degrees via a 1-swap B-singular decomposition
+    (BipartiteStrongEdge.adnan_wang_of_min_part_maxDegree_le_two); (2) Conjecture 1.1 for
+    min(Delta_A, Delta_B) <= 3 across all Ore-degrees outside {5, 9, 10, 11}, resolving both
+    open values theta(G) in {7, 8} of Tseng's Question 1(1)
+    (BipartiteStrongEdge.adnan_wang_of_min_part_maxDegree_le_three_main); (3) an unconditional
+    star-with-leaves core reduction for general bipartite graphs with theta(G) <= 7 to induced
+    cores satisfying 2 <= d_H(w) <= 4
+    (BipartiteStrongEdge.strong_colorable_12_of_oreDegree_le_seven_core); and (4) attainment of
+    floor(theta^2 / 4) on K_{floor(theta/2), ceil(theta/2)} for all theta >= 2
+    (BipartiteStrongEdge.exists_bipartite_sharpness). General bipartite theta(G) = 7 on mixed
+    (4, 3) + (3, 4) cores remains open.
+  authors:
+    - "Lucas Daniel Flowers"
+  responsible_maintainers:
+    - "Lucas Daniel Flowers"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05C15"
+    - "05C70"
+    - "05C35"
+    - "68V20"
+
+sources:
+  - title: "Strong Edge Coloring of Side-Degree-Bounded Bipartite Graphs with Restricted Ore-Degree"
+    authors:
+      - "Lucas Daniel Flowers"
+    id: "paper/bipartite-strong-edge-ore.pdf"
+    type: "paper"
+    location: "paper/bipartite-strong-edge-ore.pdf (LaTeX source paper/bipartite-strong-edge-ore.tex): Theorem 1.1 (adnan_wang_of_min_part_maxDegree_le_two), Theorem 1.2 (adnan_wang_of_min_part_maxDegree_le_three_main), Theorem 1.3 (strong_colorable_12_of_oreDegree_le_seven_core), and Theorem 1.4 (exists_bipartite_sharpness)"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+    note: >-
+      Companion research manuscript co-released inside this repository snapshot (13 December
+      2026; not a prior external publication) supplying the 1-swap B-singular (2, q) proof,
+      the finite-Hall pair-graph + Brooks/K_4-peeling 3q proof for q <= 5, the star-with-leaves reductions at
+      theta in {6, 7}, the clopen B_6 closure at theta = 8, and the 36-vertex girth-6
+      obstruction G_oct, written with assistance from Google Antigravity (gemini-4-carbon,
+      Google DeepMind) under the direction of Lucas Daniel Flowers. Staged for public GitHub
+      release at the exact submitted commit SHA in
+      https://github.com/lflowers01/bipartite-strong-edge-ore prior to Palomar intake and
+      registration.
+  - title: "Strong edge coloring of bipartite graphs with restricted Ore-degree"
+    authors:
+      - "Eshal Adnan"
+      - "Runze Wang"
+    id: "https://arxiv.org/abs/2612.15484v1"
+    type: "paper"
+    location: "Version v1 (9 December 2026): Section 1 Conjecture 1.1 and Equation (1.1) (pp. 2-3)"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Formulates Conjecture 1.1 (chi'_s(G) <= floor(theta(G)^2 / 4) for every bipartite graph
+      G) and gives the balanced complete bipartite attainment family K_{floor(theta/2),
+      ceil(theta/2)} in Equation (1.1) (formalized in exists_bipartite_sharpness).
+  - title: "The Adnan-Wang Ore-Degree Bound for Strong Edge Colouring When One Side Has Maximum Degree at Most Three: A Leaf-Reduction Lemma, a Proof for All Ore-Degrees Except 7 and 8, and Small-Case Checks"
+    authors:
+      - "I-Wei Tseng"
+    id: "https://doi.org/10.5281/zenodo.25090395"
+    type: "paper"
+    location: "Zenodo preprint (11 December 2026): Section 2 Lemmas 1-3 (p. 2), Section 3 Theorem 1 and Remark 1 (pp. 2-3), and Section 6 Question 1(1) (p. 4)"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Establishes the bipartite conflict identity and leaf/degree-two reductions (adapted in
+      StrongEdge/Foundations.lean), proves Theorem 1 for min(Delta_A, Delta_B) <= 2 (proved
+      self-containedly in adnan_wang_of_min_part_maxDegree_le_two) and Theorem 2 for
+      min(Delta_A, Delta_B) = 3 with theta >= 9, and poses min(Delta_A, Delta_B) = 3 with
+      theta in {7, 8} as Open Question 1(1) (resolved in
+      adnan_wang_of_min_part_maxDegree_le_three_main).
+  - title: "The strong chromatic index of (3, Delta)-bipartite graphs"
+    authors:
+      - "Mingfang Huang"
+      - "Gexin Yu"
+      - "Xiangqian Zhou"
+    id: "https://arxiv.org/abs/1806.07017v1"
+    type: "paper"
+    location: "Discrete Mathematics 340(5) (2017), 1143-1149 (arXiv:1806.07017v1), Section 2 Lemmas 2.1-2.9"
+    relationship: "adapts"
+    author_endorsement: "n/a"
+    note: >-
+      Introduces the lexicographically optimized B-singular decomposition and induced lonely
+      subgraphs H_i for (3, Delta)-bipartite graphs, adapted in StrongEdge/BSingular3Delta.lean
+      with a finite-Hall pair-graph and Brooks/K_4-peeling 3-coloring for q <= 5.
+  - title: "Strong edge-coloring of (3, Delta)-bipartite graphs"
+    authors:
+      - "Julien Bensmail"
+      - "Aurélie Lagoutte"
+      - "Petru Valicov"
+    id: "https://doi.org/10.1016/j.disc.2015.08.026"
+    type: "paper"
+    location: "Discrete Mathematics 339(1) (2016), 391-398"
+    relationship: "adapts"
+    author_endorsement: "n/a"
+    note: >-
+      Provides the cycle-free 4*Delta_B coloring scheme on B-singular subgraphs adapted in
+      StrongEdge/BSingular3Delta.lean to close all Ore-degrees theta >= 12 via
+      4*(theta - 3) <= floor(theta^2 / 4).
+  - title: "A note on the strong chromatic index of bipartite graphs"
+    authors:
+      - "K. Nakprasit"
+    id: "https://doi.org/10.1016/j.disc.2007.07.034"
+    type: "paper"
+    location: "Discrete Mathematics 308(16) (2008), 3726-3728"
+    relationship: "independently-proves"
+    author_endorsement: "n/a"
+    note: >-
+      Proved chi'_s(G) <= 2*Delta_B when Delta_A <= 2 via Eulerian cycle decomposition;
+      StrongEdge/Nakprasit2Delta.lean gives a direct 1-swap B-singular proof without
+      multigraph augmentation or Eulerian trails.
+
+status:
+  scope: >-
+    comparator.json selects all four declarations in Solution.lean under namespace
+    BipartiteStrongEdge (with zero sorry, zero native_decide, and only standard axioms propext,
+    Classical.choice, and Quot.sound): (1) adnan_wang_of_min_part_maxDegree_le_two, proving
+    Conjecture 1.1 across all Ore-degrees whenever HasSideBoundedBipartition G 2 holds;
+    (2) adnan_wang_of_min_part_maxDegree_le_three_main, proving Conjecture 1.1 whenever
+    HasSideBoundedBipartition G 3 and oreDegree G notin {5, 9, 10, 11}, resolving both open
+    Ore-degrees 7 and 8 of Tseng's Question 1(1); (3) strong_colorable_12_of_oreDegree_le_seven_core,
+    proving that general bipartite 12-strong-edge-colorability at oreDegree G <= 7 reduces to
+    induced bipartite cores H with 2 <= H.degree w <= 4; and (4) exists_bipartite_sharpness,
+    proving that balanced complete bipartite graphs on Fin theta attain floor(theta^2 / 4) for
+    every theta >= 2. Supporting internal modules StrongEdge/Defs.lean,
+    StrongEdge/Foundations.lean, StrongEdge/Nakprasit2Delta.lean,
+    StrongEdge/BSingular3Delta.lean, StrongEdge/StarLeavesT1.lean,
+    StrongEdge/ConnectednessT2.lean, and StrongEdge/SharpnessAndCompanions.lean (together with
+    Solution.lean and Audit.lean) establish all conflict reductions, the theta <= 6 4-leaf
+    side-bounded star reduction (strong_colorable_9_of_side_three_and_oreDegree_le_six), the
+    theta <= 8 clopen and bridge-recoloring closure
+    (strong_colorable_16_of_side_three_and_oreDegree_le_eight), and the min(#A, #B) <= 3
+    companion (adnan_wang_of_min_part_card_le_three) with zero sorry and zero native_decide.
+    Mathematically,
+    theta = 5 is already proved in Wu and Lin (2008) and theta in {9, 10, 11} for Delta_A <= 3
+    in Tseng (2026) via Huang, Yu, and Zhou (2017); general bipartite Conjecture 1.1 for
+    theta(G) >= 7 without side-degree bounds remains open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "BipartiteStrongEdge.adnan_wang_of_min_part_maxDegree_le_two"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BipartiteStrongEdge.adnan_wang_of_min_part_maxDegree_le_three_main"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BipartiteStrongEdge.strong_colorable_12_of_oreDegree_le_seven_core"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BipartiteStrongEdge.exists_bipartite_sharpness"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gemini-4-carbon"
+      framework: "Google Antigravity (T3 Code)"
+      tool_setup: >-
+        Google Antigravity (gemini-4-carbon, Google DeepMind) running in T3 Code on Windows
+        under the direction of Lucas Daniel Flowers conducted candidate screening,
+        computational graph probing, structural proof construction, Lean 4 (v4.36.0)
+        formalization across the 7-module StrongEdge/{Defs,Foundations,Nakprasit2Delta,
+        BSingular3Delta,StarLeavesT1,ConnectednessT2,SharpnessAndCompanions}.lean split and
+        Solution.lean, companion manuscript preparation, and isolated read-only Phase P3
+        meaning and contract checks.
+    - method: "agent"
+      models:
+        - "gemini-4-neon"
+      framework: "Google Antigravity (T3 Code)"
+      tool_setup: >-
+        Google Antigravity (gemini-4-neon, Google DeepMind) performed two separate
+        read-only verification passes: an independent Layer-4 prior-art and mathematical
+        equivalence audit across Palomar, GitHub, LeftToSolve, GitLab, arXiv, Crossref,
+        Zenodo, and DataCite, and a Phase P9 pre-submission editorial review of the
+        repository package.
+  notes: >-
+    AI assistance was material across candidate screening, computational experimentation,
+    structural proof discovery, Lean 4 formalization, manuscript drafting, and prior-art
+    verification. Lucas Daniel Flowers (GitHub: lflowers01) directed the research, set the
+    verification gates, and takes responsibility as the sole human author and maintainer; no
+    AI system is listed in project.authors or project.responsible_maintainers.
+
+fidelity:
+  divergences: >-
+    (1) Explicit typeclass binders and side-bounded bipartition predicate: no upstream
+    formal-conjectures file exists for arXiv:2612.15484 as of 13 December 2026; Challenge.lean
+    defines EdgesConflict, IsStrongEdgeColoring, oreDegree, and HasSideBoundedBipartition
+    using explicit binders without [DecidableEq V], where HasSideBoundedBipartition G p
+    encodes min(Delta_A, Delta_B) <= p up to interchanging the parts (A, B).
+    (2) Self-contained Ore-degree domain in adnan_wang_of_min_part_maxDegree_le_three_main:
+    the theorem includes hth : oreDegree G != 5 /\ oreDegree G notin {9, 10, 11} so that
+    Solution.lean proves the entire statement from Mathlib without assuming external
+    literature theorems (covering {0, 1, 2, 3, 4, 6, 7, 8} union [12, infinity), including
+    both open values 7 and 8 of Tseng's Question 1(1), while theta = 5 is already proved in
+    Wu and Lin 2008 and theta in {9, 10, 11} in Tseng 2026 via Huang, Yu, and Zhou 2017).
+    (3) Universe-polymorphic core reduction: strong_colorable_12_of_oreDegree_le_seven_core
+    quantifies G over {V : Type*} [Fintype V] in an arbitrary universe while quantifying the
+    core assumption h_core over (W : Type) [Fintype W] in Type 0, avoiding dangling universe
+    parameters when translating G directly to SimpleGraph (Fin (Fintype.card V)).
+    (4) Explicit finite carrier in exists_bipartite_sharpness: the attainment witness G_theta
+    is constructed directly on Fin theta : Type with HasSideBoundedBipartition G_theta
+    (theta / 2), avoiding existential quantification over Type*.
+    (5) Seven-module StrongEdge/* + Solution.lean split without importing Challenge.lean:
+    StrongEdge/Defs.lean copies the four target definitions (EdgesConflict,
+    IsStrongEdgeColoring, oreDegree, HasSideBoundedBipartition) token-for-token from
+    Challenge.lean so that StrongEdge/{Foundations,Nakprasit2Delta,BSingular3Delta,StarLeavesT1,
+    ConnectednessT2,SharpnessAndCompanions}.lean and top-level Solution.lean compile
+    independently of Challenge.lean's sorry stubs with exact definitional equality.
+    (6) Proof-blueprint refinements in StrongEdge/*.lean: (a) BSingular3Delta.lean formalizes
+    A-side degree-3 padding over a typed bipartite relation PadR R0 on A and
+    B + Sigma a : A, Fin (3 - #(bNhds R0 a)), models lonely subgraphs via functional parent
+    pointers parentA and iterOpt/minPeriod rather than SimpleGraph.induce walks, and closes
+    D <= 4 3-uniform hypergraph 2-coloring via Brooks' theorem at Delta <= 3 on non-K_4
+    components (three_color_of_deg_le_three_no_k4) plus inductive K_4-component peeling
+    (three_color_three_uniform_of_deg_le_four);
+    (b) ConnectednessT2.lean (strong_colorable_16_of_side_three_and_oreDegree_le_eight) inducts
+    directly on #H.edgeFinset without passing to connected components, splitting two-step-closed
+    B_6 := {b in B | d_H(b) = 6} into conflict-disjoint clopen subgraphs H[S] and H[S^c] and
+    eliminating any degree-2 bridge x_1 with second neighbor of degree <= 5 via
+    H.deleteIncidenceSet x_1 plus at-most-one-edge recoloring at b; (c) StarLeavesT1.lean
+    formalizes the theta <= 6 4-leaf star reduction under HasSideBoundedBipartition G 3
+    (strong_colorable_9_of_side_three_and_oreDegree_le_six) as needed for
+    adnan_wang_of_min_part_maxDegree_le_three_main; and (d) Foundations.lean
+    (strong_colorable_of_side_three_and_oreDegree_ge_twelve) eliminates d_H(b) = theta_0 - 2
+    via H.deleteIncidenceSet x and sequential two-edge insertion.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Google Antigravity (gemini-4-carbon, isolated read-only Phase P3 meaning and contract audit)"
+    - "Google Antigravity (gemini-4-neon, independent Phase P2 Layer-4 prior-art audit and read-only Phase P9 pre-submission editorial review)"
+  notes: >-
+    Locally verified on the working tree against Lean v4.36.0 and Mathlib v4.36.0
+    (rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842) with zero compiler warnings on Solution.lean,
+    StrongEdge/*.lean, and Audit.lean (excluding the four expected sorry warnings in
+    Challenge.lean), Audit.lean #print axioms checks, leanchecker -v Challenge, Solution, and
+    Audit kernel replays (lean_gate.py), standalone pure-Python replay
+    (verify/verify_strong_edge_ore.py --selfcheck), readme_check.py, paper_check.py, Palomar
+    v0.4 schema and submission_contract validators, Phase P2/P7 prior-art and Phase P3 meaning
+    audits, and read-only agent editorial review by gemini-4-neon under the oversight of Lucas
+    Daniel Flowers. No independent external human peer review has taken place yet; beyond the
+    cited comparisons above, coverage across unindexed, private, or concurrent work is
+    undetermined, and no priority claim is made.
+
+alignment:
+  namespace: "BipartiteStrongEdge"
+  statements:
+    - source: >-
+        I-Wei Tseng, doi:10.5281/zenodo.25090395 (11 December 2026), Section 3, Theorem 1,
+        proved self-containedly via 1-swap B-singular decomposition in
+        paper/bipartite-strong-edge-ore.pdf, Theorem 1.1: every finite simple bipartite graph
+        whose one part has maximum degree at most 2 admits a strong edge coloring with
+        floor(theta(G)^2 / 4) colors.
+      lean: "BipartiteStrongEdge.adnan_wang_of_min_part_maxDegree_le_two"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Companion manuscript (paper/bipartite-strong-edge-ore.pdf, Theorem 1.2) resolving
+        I-Wei Tseng, doi:10.5281/zenodo.25090395, Section 6, Question 1(1) and Section 3,
+        Remark 1 (theta in {7, 8}) for Eshal Adnan and Runze Wang, arXiv:2612.15484v1,
+        Conjecture 1.1: every finite simple bipartite graph whose one part has maximum degree
+        at most 3 and whose Ore-degree lies outside {5, 9, 10, 11} admits a strong edge
+        coloring with floor(theta(G)^2 / 4) colors.
+      lean: "BipartiteStrongEdge.adnan_wang_of_min_part_maxDegree_le_three_main"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Companion manuscript (paper/bipartite-strong-edge-ore.pdf, Theorem 1.3), unconditional
+        core reduction for Eshal Adnan and Runze Wang, arXiv:2612.15484v1, Conjecture 1.1 at
+        theta(G) <= 7: every finite simple bipartite graph of Ore-degree at most 7 is strongly
+        12-edge-colorable provided every finite simple bipartite graph of Ore-degree at most 7
+        with all vertex degrees in [2, 4] is strongly 12-edge-colorable.
+      lean: "BipartiteStrongEdge.strong_colorable_12_of_oreDegree_le_seven_core"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Eshal Adnan and Runze Wang, arXiv:2612.15484v1 (9 December 2026), Section 1,
+        Equation (1.1), restated as Theorem 1.4 of paper/bipartite-strong-edge-ore.pdf: for
+        every theta >= 2, K_{floor(theta/2), ceil(theta/2)} on Fin theta has Ore-degree theta,
+        side degree bound floor(theta/2), and no strong edge coloring with fewer than
+        floor(theta^2 / 4) colors.
+      lean: "BipartiteStrongEdge.exists_bipartite_sharpness"
+      module: "Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Mathlib (v4.36.0); Eshal Adnan, Runze Wang, and I-Wei Tseng for formulating Conjecture 1.1
+  and Question 1(1); K. Nakprasit, Julien Bensmail, Aurélie Lagoutte, Petru Valicov, Mingfang
+  Huang, Gexin Yu, and Xiangqian Zhou for the foundational (2, Delta) and (3, Delta) bipartite
+  strong edge coloring frameworks; and Google Antigravity (gemini-4-carbon and gemini-4-neon,
+  Google DeepMind).

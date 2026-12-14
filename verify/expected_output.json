@@ -1,0 +1,90 @@
+{
+  "status": "pass",
+  "target": "arxiv:2612.15484",
+  "seed": 20261213,
+  "complete_bipartite_sharpness": {
+    "theta_range": [
+      2,
+      16
+    ],
+    "cases_verified": 15,
+    "all_l2_cliques": true,
+    "k34_theta7_chi_s": 12,
+    "k44_theta8_chi_s": 16,
+    "failures": 0
+  },
+  "nakprasit_1swap_2q": {
+    "exhaustive_labeled_le_7": 6026,
+    "exhaustive_row_sorted_eq_8": 2646,
+    "random_instances": 1500,
+    "total_instances": 10172,
+    "total_1swaps_performed": 6382,
+    "conflict_violations": 0
+  },
+  "star_leaves_t1_and_theta6": {
+    "t1_theta7_deg5_adversarial_trials": 15000,
+    "t1_theta7_deg5_failures": 0,
+    "subdiv_k6_end_to_end": {
+      "edges": 30,
+      "min_conflict_deg": 13,
+      "colors_available": 12,
+      "violations": 0
+    },
+    "theta6_deg4_exhaustive_equal_s_tuples": 160000,
+    "theta6_deg4_exhaustive_equal_s_failures": 0,
+    "theta6_deg4_adversarial_trials": 10000,
+    "theta6_deg4_failures": 0
+  },
+  "connectedness_t2_theta8": {
+    "subdiv_k7_witness": {
+      "vertices_A": 21,
+      "vertices_B": 7,
+      "edges": 42,
+      "min_conflict_deg": 16,
+      "colors_used_bound": 12,
+      "violations": 0
+    },
+    "random_connected_delta2_theta8_checked": 1172,
+    "instances_with_Delta_B_eq_6": 98,
+    "boundary_free_min_cf_ge_16": 0,
+    "unreduced_Delta_A_gt_2": 0,
+    "coloring_violations": 0
+  },
+  "bsingular_3q_and_blv_4q": {
+    "hypergraph_d4_stress_trials": 300,
+    "hyz_3q_q_le_5_instances": 305,
+    "hyz_3q_conflict_violations": 0,
+    "blv_4q_theta_12_to_32_arith_verified": 21,
+    "blv_4q_theta_ge_12_instances": 200,
+    "blv_4q_conflict_violations": 0
+  },
+  "obstruction_witnesses": {
+    "G_oct": {
+      "vertices_A": 18,
+      "vertices_B": 18,
+      "total_vertices": 36,
+      "edges": 60,
+      "connected": true,
+      "girth": 6,
+      "min_degree": 3,
+      "max_degree_A": 4,
+      "max_degree_B": 4,
+      "ore_degree": 7,
+      "target_K": 12,
+      "min_conflict_degree": 16,
+      "max_conflict_degree": 16
+    },
+    "C_8_blowup_2": {
+      "vertices_A": 8,
+      "vertices_B": 8,
+      "total_vertices": 16,
+      "edges": 32,
+      "connected": true,
+      "regular_degree": 4,
+      "ore_degree": 8,
+      "target_K": 16,
+      "l2_regular_degree": 19,
+      "s122_free": true
+    }
+  }
+}
