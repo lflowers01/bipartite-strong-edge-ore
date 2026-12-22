@@ -28,3 +28,4 @@ preferred-citation:
   year: 2026
   url: "https://github.com/lflowers01/bipartite-strong-edge-ore"
   notes: "Co-released in paper/bipartite-strong-edge-ore.pdf inside this repository snapshot (staged locally for public GitHub release at https://github.com/lflowers01/bipartite-strong-edge-ore at the submitted commit SHA prior to Palomar intake)."
+doi: "10.5281/zenodo.25518545"

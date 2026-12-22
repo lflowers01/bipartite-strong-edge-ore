@@ -1,6 +1,6 @@
 # Lean 4 Proofs of Side-Degree-Bounded Cases of the Adnan-Wang Strong Edge Coloring Conjecture
 
-[![Palomar Mechanical Preflight](https://github.com/lflowers01/bipartite-strong-edge-ore/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/lflowers01/bipartite-strong-edge-ore/actions/workflows/palomar-preflight.yml)
+[![Palomar Mechanical Preflight](https://github.com/lflowers01/bipartite-strong-edge-ore/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/lflowers01/bipartite-strong-edge-ore/actions/workflows/palomar-preflight.yml) [![Palomar registered](https://img.shields.io/badge/Palomar-registered%20%C2%B7%20PALOMAR--2026--12--19--000048-2ea44f)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-19-000048) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25518545.svg)](https://doi.org/10.5281/zenodo.25518545)
 
 **Author & Maintainer:** Lucas Daniel Flowers (Purdue University, `lflowers01`)  
 **AI Co-Investigator & Formalization System:** AI assistance only (not co-authorship; sole human author and maintainer above): Google Antigravity (`gemini-4-carbon`, Google DeepMind, via T3 Code; read-only prior-art verification by `gemini-4-neon` and pre-submission editorial review by OpenAI Codex `gpt-6.2-sol`, distinct from human peer review)  
